@@ -1,0 +1,797 @@
+# Administration commerce et integration Strapi
+
+> Guide de reprise technique, etabli a partir du code present le 23 novembre 2026.
+> Ce document decrit le fonctionnement actuel, pas une architecture cible deja livree.
+> Les fichiers source, schemas et fichiers de verrouillage restent la reference.
+
+## Sommaire
+
+1. [Perimetre et architecture](#1-perimetre-et-architecture)
+2. [Installation et configuration](#2-installation-et-configuration)
+3. [Authentification et droits](#3-authentification-et-droits)
+4. [Organisation du code](#4-organisation-du-code)
+5. [Modeles de donnees](#5-modeles-de-donnees)
+6. [Fonctionnalites de ladministration](#6-fonctionnalites-de-ladministration)
+7. [Contrat REST et flux CRUD](#7-contrat-rest-et-flux-crud)
+8. [Images et suppression physique](#8-images-et-suppression-physique)
+9. [Brouillons, publication et import](#9-brouillons-publication-et-import)
+10. [Maintenance et verification](#10-maintenance-et-verification)
+11. [Limites et evolution](#11-limites-et-evolution)
+12. [Consignes pour un developpeur ou une IA](#12-consignes-pour-un-developpeur-ou-une-ia)
+
+## 1. Perimetre et architecture
+
+Le projet comporte deux applications independantes :
+
+- `admin` : interface de gestion commerce, en React et TypeScript.
+- `strapi` : serveur de donnees, API REST, authentification et stockage des medias.
+
+`model-dashbord-html` contient le modele HTML Sneat ayant servi d'inspiration visuelle.
+Ce dossier n'est pas le code executable de l'administration et n'est pas importe par celle-ci.
+L'identite actuelle de l'admin est celle d'un atelier maison et mobilier : palette verte,
+typographie DM Sans, titres Georgia et icones Lucide.
+
+Il n'existe pas encore de boutique frontend dans cette racine. L'admin ne constitue pas un
+backend supplementaire : la logique serveur reside dans Strapi. Le proxy Vite est un outil
+de developpement, pas un service d'autorisation deployable en l'etat.
+
+```text
+Navigateur
+  |
+  +-- http://localhost:5173              React / Vite
+         |
+         +-- /api/* ------------------> Strapi :1337
+         |                               |
+         |                               +-- SQLite : .tmp\data.db
+         |                               +-- Document Service / schemas commerce
+         |                               +-- Users & Permissions / upload
+         |
+         +-- /uploads/* --------------> Strapi :1337
+                                         |
+                                         +-- public\uploads\product
+                                         +-- public\uploads\category
+```
+
+### Choix techniques
+
+| Element | Implementation | Raison / consequence |
+| --- | --- | --- |
+| Admin | React 18, TypeScript, Vite 6 | SPA separee et compilable independamment |
+| UI | CSS personnalise, lucide-react | Inspiration Sneat sans couplage au template |
+| Navigation | Etat React `view` | Pas de routeur dans l'admin ; pas de liens profonds par ressource |
+| Etat / requetes | Hooks React, `fetch` | Pas de bibliotheque de cache ou de gestion globale |
+| API | Strapi 5.63.0, TypeScript | CRUD standard, Document Service et extensions ciblees |
+| Base locale | SQLite, better-sqlite3 12.11.1 | Donnees persistantes dans un fichier local |
+| Images | Provider upload local Strapi | Originaux et miniatures dans `strapi\public\uploads` |
+| Champs image commerce | URL string / tableau JSON | Compatibilite avec les donnees existantes, pas de relation media Strapi |
+
+Les versions exactes installees dependent des `package-lock.json`. Les deux dossiers ont
+leur propre `package.json`, leurs dependances et leurs scripts ; aucun workspace npm
+commun ni script de lancement global n'est configure a la racine.
+
+## 2. Installation et configuration
+
+### Prerequis
+
+Le manifeste Strapi accepte Node.js de 22 a 26 inclus et npm >= 6.
+Utiliser une version de Node compatible avec Strapi et les modules natifs SQLite.
+Les commandes ci-dessous sont des commandes PowerShell executees depuis la racine.
+
+Pour une nouvelle installation, restaurer les dependances dans chaque application :
+
+```powershell
+Set-Location .\strapi
+npm ci
+```
+
+```powershell
+Set-Location .\admin
+npm ci
+```
+
+Chaque bloc est destine a un terminal initialement place a la racine. Ne pas executer le
+second `Set-Location` depuis le dossier `strapi`.
+
+### Lancement local
+
+Terminal Strapi :
+
+```powershell
+Set-Location .\strapi
+npm run develop
+```
+
+Terminal admin :
+
+```powershell
+Set-Location .\admin
+npm run dev
+```
+
+| Adresse | Usage |
+| --- | --- |
+| `http://localhost:5173` | Administration commerce |
+| `http://localhost:1337/api` | Prefixe API REST Strapi |
+| `http://localhost:1337/admin` | Administration native Strapi |
+| `http://localhost:1337/uploads/product/...` | Images des produits |
+| `http://localhost:1337/uploads/category/...` | Images des categories |
+
+Le port Vite demande est 5173 ; verifier l'adresse affichee si ce port est occupe.
+Le proxy cible actuellement `http://localhost:1337` en dur dans `admin\vite.config.ts`.
+Changer `PORT` dans Strapi ne change pas automatiquement la cible du proxy.
+
+### Variables d'environnement
+
+Ne jamais copier les valeurs des fichiers `.env` dans la documentation, les logs ou le
+code source. Aucun identifiant de connexion ni secret n'est fourni par ce guide.
+
+| Variable | Application | Fonction |
+| --- | --- | --- |
+| `STRAPI_API_TOKEN` | Admin, serveur Vite | Token serveur utilise par le proxy de developpement |
+| `VITE_API_URL` | Admin, navigateur | Origine optionnelle des appels API ; vide par defaut |
+| `HOST`, `PORT` | Strapi | Ecoute HTTP ; valeurs par defaut `0.0.0.0`, `1337` |
+| `APP_KEYS` | Strapi | Cles applicatives |
+| `ADMIN_JWT_SECRET` | Strapi | Secret de l'administration native |
+| `API_TOKEN_SALT` | Strapi | Configuration des tokens API |
+| `TRANSFER_TOKEN_SALT` | Strapi | Configuration des tokens de transfert |
+| `ENCRYPTION_KEY` | Strapi | Cle de chiffrement interne |
+| `DATABASE_CLIENT` | Strapi | `sqlite` par defaut ; configuration aussi prevue pour `postgres` et `mysql` |
+| `DATABASE_FILENAME` | Strapi | Fichier SQLite ; `.tmp\data.db` par defaut |
+| `DATABASE_URL` et `DATABASE_*` | Strapi | Connexion, SSL et pool selon le moteur |
+
+La configuration des plugins est dans `strapi\config\plugins.ts`, celle de l'admin native
+dans `strapi\config\admin.ts`. Verifier aussi les variables exigees par les plugins installes.
+Les configurations MySQL/PostgreSQL ne garantissent pas que les pilotes necessaires sont
+installes : verifier les dependances avant de changer de moteur.
+
+`admin\.env.local` peut contenir le token local ; il est ignore par `admin\.gitignore`.
+Seules les variables prefixees `VITE_` sont destinees au navigateur. Ne jamais renommer
+`STRAPI_API_TOKEN` en une variable `VITE_*`.
+
+`VITE_API_URL` contourne le proxy pour les appels API si une autre origine est fournie.
+Il ne modifie pas actuellement `resolveImage`, qui laisse les URLs `/uploads/...` relatives
+a l'origine du navigateur. Une configuration multi-origines doit donc traiter aussi les medias.
+
+## 3. Authentification et droits
+
+### Connexion de l'admin commerce
+
+`admin\src\api.ts` utilise :
+
+1. `POST /api/auth/local` avec `identifier` et `password`.
+2. Stockage du JWT retourne dans `sessionStorage`, cle `atelier-admin-jwt`.
+3. `GET /api/users/me` pour restaurer la session au chargement.
+4. En-tete Bearer sur les appels navigateur lorsqu'un JWT est present.
+5. Deconnexion locale par suppression de ce JWT et remise a zero de l'etat React.
+
+Il faut un utilisateur du plugin **Users & Permissions**. Un compte super-admin natif
+Strapi n'est pas interchangeable avec ce compte, meme si le texte du formulaire laisse
+actuellement entendre une connexion avec un compte d'administration Strapi.
+
+### Particularite importante du proxy
+
+Le serveur Vite charge `STRAPI_API_TOKEN` et remplace l'en-tete Authorization sur les
+requetes `/api/*`, sauf `/api/auth/*` et `/api/users/me`.
+
+En developpement avec ce token, les droits CRUD et upload effectifs sont donc ceux du
+token API, et non ceux du JWT de l'utilisateur connecte dans l'interface. La page de
+connexion ne protege pas, a elle seule, l'acces aux routes du proxy.
+
+Ne pas exposer ce serveur Vite sur un reseau non fiable. Pour la production, choisir
+des permissions utilisateur adaptees ou un BFF authentifie ; ne pas deployer tel quel
+un proxy qui ajoute un token privilegie a toute requete.
+
+Users & Permissions est configure avec `jwtManagement: 'refresh'` et des sessions
+`httpOnly`. L'admin ne gere pas encore explicitement le rafraichissement ni la revocation
+serveur a la deconnexion. Une erreur 401 efface le token dans le helper API, mais la
+gestion globale de l'expiration de session reste a completer.
+
+## 4. Organisation du code
+
+```text
+commerce\
+  ARCHITECTURE-ADMIN-STRAPI.md
+  admin\
+    package.json
+    package-lock.json
+    vite.config.ts
+    src\
+      main.tsx
+      App.tsx
+      api.ts
+      styles.css
+      vite-env.d.ts
+  strapi\
+    config\
+      admin.ts
+      api.ts
+      database.ts
+      middlewares.ts
+      plugins.ts
+      server.ts
+    src\
+      index.ts
+      api\
+        product\...
+        category\...
+        order\...
+      utils\
+        commerce-uploads.ts
+        removed-images.ts
+        restore-missing-drafts.ts
+    types\generated\contentTypes.d.ts
+    public\uploads\
+      product\
+      category\
+    .tmp\data.db
+  model-dashbord-html\
+```
+
+### Points d'entree a connaitre
+
+| Fichier / symbole | Responsabilite |
+| --- | --- |
+| `admin\src\main.tsx` | Montage de React et chargement des styles |
+| `admin\src\App.tsx` / `App`, `Login` | Session, navigation, structure et connexion |
+| `Overview` | Resume des collections et commandes recentes |
+| `ResourceView` | Chargement, recherche, modales, mutations et messages |
+| `ResourceTable`, `OrdersTable` | Affichage des ressources et actions |
+| `EntryEditor` | Etat du formulaire, uploads puis sauvegarde |
+| `ProductFields`, `CategoryFields`, `OrderFields` | Sections des formulaires |
+| `ImageUploadField` | Fichiers selectionnes, apercus, retrait, URLs existantes |
+| `StructuredOrderField`, `OrderJsonEditor`, `OrderNumberField` | Edition structuree des objets/listes JSON |
+| `initialFormValues`, `formData` | Conversion API -> formulaire -> payload |
+| `orderedCategories`, `categoryParentId`, `CategorySelector` | Hierarchie et selection des categories |
+| `relationRecords`, `relationDocumentIds` | Normalisation des relations Strapi |
+| `admin\src\api.ts` | Types d'entrees, requetes REST, auth, CRUD et upload |
+| `admin\src\styles.css` | Layout, responsive, tables, modales et sections |
+| `strapi\src\index.ts` | Bootstrap et import historique |
+| `strapi\src\utils\commerce-uploads.ts` | Adaptation du provider upload local aux sous-dossiers |
+| `strapi\src\utils\removed-images.ts` | Nettoyage des photos retirees ou supprimees |
+| `strapi\src\utils\restore-missing-drafts.ts` | Reparation des documents publies sans brouillon |
+
+Les schemas sont dans `strapi\src\api\<ressource>\content-types\<ressource>\schema.json`.
+Les routes/services sont principalement les factories CRUD de Strapi. Les controllers
+produit et categorie surchargent `update` et `delete` pour le nettoyage physique.
+Le controller commande reste standard.
+
+La majeure partie de l'admin est encore dans `App.tsx`. Pour une evolution importante,
+extraire progressivement les composants et conversions metier plutot que dupliquer des
+helpers. `types\generated\contentTypes.d.ts` est genere par Strapi : ne pas en faire
+la source de verite des schemas.
+
+## 5. Modeles de donnees
+
+Les trois collections activent `draftAndPublish`. `documentId` identifie le document
+logique ; `id` identifie une ligne/version en base. Utiliser `documentId` pour le REST
+Strapi 5 et les relations du Document Service.
+
+### Produit : `api::product.product`
+
+| Champ | Type / usage |
+| --- | --- |
+| `title` | Nom obligatoire |
+| `externalId`, `slug` | Strings uniques, optionnelles |
+| `description` | Texte |
+| `metaTitle`, `metaDescription` | SEO, string et texte |
+| `image` | URL string de la photo principale |
+| `images` | JSON, convention admin : tableau de strings URL |
+| `priceCents` | Prix de vente, entier |
+| `originalPriceCents` | Prix initial, entier optionnel |
+| `stockStatus` | `in_stock`, `out_of_stock`, `pre_order` |
+| `tags` | JSON, convention admin : tableau de strings |
+| `categories` | Relation many-to-many vers categorie |
+| `variants`, `promotion`, `rating`, `stock` | JSON existants, sans editeur dedie dans l'admin actuel |
+
+La galerie et la photo principale sont independantes. Une URL peut etre dans les deux.
+La promotion du tableau est determinee par `priceCents < originalPriceCents`, pas par
+le contenu du JSON `promotion`.
+
+### Categorie : `api::category.category`
+
+| Champ | Type / usage |
+| --- | --- |
+| `name` | Nom obligatoire |
+| `nameFr` | Nom francais optionnel |
+| `externalId`, `slug` | Strings uniques |
+| `description`, `descriptionFr` | Textes |
+| `parent` | Relation many-to-one vers une categorie |
+| `children` | Relation one-to-many vers categorie |
+| `products` | Relation many-to-many avec `inversedBy: categories` |
+| `image` | URL string |
+| `icon` | String |
+| `sortOrder` | Entier, defaut 0 |
+| `isActive` | Booleen, defaut true |
+| `metaTitle`, `metaDescription` | SEO |
+
+Le formulaire expose `description`, mais pas `descriptionFr` ni `icon`.
+Les attributs `parent` et `children` ne declarent pas de paire `mappedBy`/`inversedBy`.
+L'interface construit l'arbre en lisant `parent`, pas en supposant que `children` est
+synchronise. Toute correction du schema relationnel exige une migration et une verification
+des liens existants.
+
+### Commande : `api::order.order`
+
+| Champ | Type / usage |
+| --- | --- |
+| `externalId` | Reference unique ; requise dans le formulaire |
+| `orderStatus` | Enum metier : `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `cancelled` |
+| `paymentMethod` | String libre |
+| `subtotalCents`, `totalCents` | Entiers monetaires |
+| `customer`, `shipping`, `items`, `statusHistory` | JSON |
+
+Le champ API s'appelle **`orderStatus`**, avec `columnName: "status"` pour conserver
+la colonne SQL historique. Ne pas reintroduire un attribut API `status` : ce nom entre
+en conflit avec la publication Strapi. `?status=draft` est un filtre de publication,
+pas l'etat commercial d'une commande.
+
+Les JSON de commande ne sont pas des relations ou composants Strapi. Les articles sont
+des instantanes : noms, prix, quantites et references peuvent etre conserves independamment
+des modifications du catalogue. `productId` peut etre numerique ou string selon l'origine
+des donnees ; ne pas le convertir aveuglement en documentId.
+
+Exemple fictif de structure prise en charge par le formulaire :
+
+```json
+{
+  "customer": {
+    "fullName": "Client exemple",
+    "email": "client@example.test",
+    "phone": "",
+    "shippingAddress": "Adresse exemple",
+    "comment": ""
+  },
+  "shipping": {
+    "method": "delivery",
+    "amountCents": 750
+  },
+  "items": [
+    {
+      "name": "Article exemple",
+      "quantity": 2,
+      "priceCents": 1599,
+      "productId": "reference-exemple",
+      "image": "/uploads/product/exemple.jpg",
+      "url": "/produits/exemple"
+    }
+  ],
+  "statusHistory": [
+    {
+      "status": "pending",
+      "date": "2026-11-23T12:00:00Z",
+      "comment": ""
+    }
+  ]
+}
+```
+
+Cet exemple est une convention d'interface, pas une validation serveur stricte des JSON.
+
+### Convention monetaire actuelle
+
+Les helpers divisent/multiplient les champs `*Cents` par **100**. Les champs de formulaire
+sont etiquetes DT, mais `formatPrice` utilise encore `currency: 'EUR'`.
+Ne pas supposer que la devise est deja unifiee. Avant une normalisation TND, decider
+explicitement la precision et la migration : le dinar utilise habituellement trois
+decimales, alors que les donnees actuelles utilisent un facteur 100.
+
+## 6. Fonctionnalites de l'administration
+
+### Fonctionnalites communes
+
+- Connexion, restauration locale de session et deconnexion.
+- Tableau de bord avec comptages, somme des commandes et cinq commandes recentes.
+- Consultation des listes et recherche cote client par nom/reference.
+- Ajout, modification, suppression avec confirmation.
+- Messages de chargement, erreur et succes ; rafraichissement apres mutation.
+- Consultation d'une fiche complete sous forme de JSON dans `EntryDetails`.
+- Formulaires regroupes en sections, champs sur deux colonnes et adaptation mobile.
+
+Les indicateurs du dashboard utilisent les donnees chargees, au maximum 100 entrees
+par collection. La somme des commandes inclut les etats presents, sans filtrage paiement
+ou annulation : ce n'est pas une statistique comptable fiable.
+
+### Produits
+
+Sections : informations, prix/disponibilite, classement, photos et SEO.
+Les tags sont saisis separes par des virgules. Les categories sont selectionnees avec
+des checkboxes ; parent et enfant restent independants.
+
+Le tableau affiche nom/photo, categories principales, sous-categories, prix, prix promo,
+disponibilite, date et actions. La colonne identifiant a ete retiree.
+
+### Categories
+
+Sections : informations, classement/visibilite, photo et SEO.
+Le select parent contient une option sans parent pour une categorie principale.
+L'edition preselectionne la relation existante et exclut la categorie elle-meme ainsi
+que ses descendants connus pour eviter un cycle depuis cette interface.
+
+Le tableau et le select utilisent un parcours en profondeur pour regrouper les enfants
+sous leur parent. Le tableau applique un retrait, une fleche et un libelle precisant le
+parent. La recherche conserve la profondeur a partir de la liste complete deja chargee.
+La colonne identifiant a ete retiree.
+
+### Commandes : edition sans manipulation obligatoire de JSON
+
+Sections : commande, client/adresse, livraison, articles, montants et historique.
+
+`StructuredOrderField` transforme les objets JSON en champs visibles et garde un mode
+avance JSON repliable. L'editeur recursif :
+
+- conserve les proprietes supplementaires et les objets imbriques ;
+- affiche les nombres comme nombres et les booleens comme checkboxes ;
+- affiche un select pour les etats connus ;
+- permet d'ajouter/retirer des articles et des evenements ;
+- convertit les champs numeriques finissant par `Cents` en montants affiches /100 ;
+- permet de renseigner une valeur `null` sans la remplacer avant une action utilisateur ;
+- refuse une racine incorrecte : objet attendu pour client/livraison, liste pour articles/historique.
+
+Les nouveaux articles ont par defaut un nom, une quantite, un prix, une reference produit,
+une image et un lien. Ils ne sont pas selectionnes automatiquement depuis le catalogue.
+Les evenements ont `status`, `date`, `comment` ; changer `orderStatus` n'ajoute pas
+automatiquement un evenement.
+
+Les montants de commande restent manuels : changer une quantite ou des frais ne recalcule
+ni `subtotalCents` ni `totalCents`. Les dates JSON restent des champs texte.
+Le tableau commande compose actuellement le nom client depuis `firstName`/`lastName`,
+puis l'email, alors que les donnees courantes utilisent aussi `fullName`.
+
+## 7. Contrat REST et flux CRUD
+
+### Routes utilisees
+
+| Methode | Route | Fonction |
+| --- | --- | --- |
+| POST | `/api/auth/local` | Connexion Users & Permissions |
+| GET | `/api/users/me` | Utilisateur connecte |
+| GET | `/api/products`, `/api/categories`, `/api/orders` | Listes |
+| GET | `/api/<collection>/<documentId>` | Lecture unitaire Strapi |
+| POST | `/api/<collection>` | Creation |
+| PUT | `/api/<collection>/<documentId>` | Modification |
+| DELETE | `/api/<collection>/<documentId>` | Suppression |
+| POST | `/api/upload?mediaFolder=product` | Upload produit |
+| POST | `/api/upload?mediaFolder=category` | Upload categorie |
+| DELETE | `/api/upload/files/<id>` | Suppression par la mediathèque/API upload |
+
+Les ecritures de contenu ont une enveloppe `{ "data": { ... } }`.
+Les reponses de contenu ont normalement `{ "data": ..., "meta": ... }`.
+L'upload retourne directement un tableau de fichiers avec leurs URLs.
+La suppression de contenu peut retourner **204 sans corps** : `deleteEntry` demande
+explicitement une reponse vide au helper et ne tente pas `response.json()`.
+
+Les helpers privilegient `documentId`, avec repli sur `id` pour certaines anciennes entrees.
+Ce repli n'est pas une garantie que toutes les routes Strapi 5 acceptent un ID numerique.
+
+### Requetes de liste
+
+```text
+/api/products?pagination[pageSize]=100&sort=createdAt:desc&populate[categories][populate][0]=parent
+/api/categories?pagination[pageSize]=100&sort=createdAt:desc&populate[parent]=true
+/api/orders?pagination[pageSize]=100&sort=createdAt:desc
+```
+
+Ne pas utiliser `populate[parent]` sans valeur : cela a provoque une erreur interne
+Strapi dans la conversion des parametres. La valeur explicite `=true` est necessaire.
+
+`getEntries` ignore actuellement les metadonnees de pagination et ne charge pas les pages
+suivantes. Les relations sont normalisees pour les entrees plates Strapi 5 et certaines
+enveloppes historiques `data`/`attributes`.
+
+### Flux de sauvegarde
+
+1. `initialFormValues` initialise les champs et les relations.
+2. `EntryEditor` charge les categories si necessaire.
+3. La soumission valide les conversions de prix et les racines JSON.
+4. Les fichiers selectionnes sont uploades, puis les URLs remplacees/ajoutees dans l'etat.
+5. `formData` cree le payload ; les categories produit utilisent `{ set: [...] }`.
+6. `ResourceView.saveEntry` appelle `createEntry` ou `updateEntry`.
+7. La modale se ferme sur succes, puis la liste est rechargee.
+
+Un echec de rechargement est distingue d'un echec de sauvegarde : le message indique
+que l'enregistrement a reussi mais que la liste n'a pas pu etre actualisee.
+Les champs/boutons sont bloques pendant upload ou sauvegarde.
+
+## 8. Images et suppression physique
+
+### Stockage et contrat
+
+| Usage | Dossier physique | URL enregistree |
+| --- | --- | --- |
+| Produit, principale et galerie | `strapi\public\uploads\product` | `/uploads/product/<fichier>` |
+| Categorie | `strapi\public\uploads\category` | `/uploads/category/<fichier>` |
+| Upload Strapi sans option commerce | `strapi\public\uploads` | `/uploads/<fichier>` |
+
+Les URLs en base ne doivent jamais etre des chemins Windows.
+Les images ne sont copiees ni dans `admin` ni dans le futur frontend.
+Les apercus de fichiers non encore uploades utilisent `URL.createObjectURL`, libere
+lorsque les fichiers selectionnes changent ou que le composant est demonte.
+
+`uploadImages` envoie un `FormData` avec une ou plusieurs entrees `files`.
+Ne pas fixer `Content-Type: application/json` ni ecrire manuellement la boundary :
+le navigateur genere l'en-tete multipart.
+
+### Adaptation du provider local
+
+Au bootstrap, `configureCommerceUploads` cree les sous-dossiers et enveloppe les methodes
+upload, remplacement et suppression du provider local. Le parametre `mediaFolder`
+est lu dans le contexte de requete Strapi et limite a `product`/`category`.
+
+Le helper transmet au provider une copie du fichier dont le hash est prefixe par le
+sous-dossier ; la valeur URL produite est reportee sur le fichier original.
+Les fichiers et formats generes conservent ainsi des hashes non prefixes dans la
+mediathèque, avec des URLs prefixees. La suppression reconstruit le chemin a partir
+du dossier reconnu dans l'URL.
+
+Ce mecanisme concerne aussi les miniatures et variantes generees par Strapi.
+Le remplacement preserve le dossier du fichier precedent si aucun dossier n'est demande.
+Les autres uploads restent dans le dossier racine.
+
+**Le provider local est obligatoire dans cette implementation.** Configurer directement
+un provider S3 declencherait une erreur au bootstrap. Pour un stockage distant, adapter
+le helper et la politique de suppression ensemble, pas uniquement `config\plugins.ts`.
+
+L'admin accepte des fichiers image et refuse SVG. Le plugin serveur applique aussi ses
+restrictions MIME, plus larges que l'admin : images, audio, video, certains documents,
+avec plusieurs formats executables et SVG interdits. Il n'existe pas de taille maximale
+specifique affichee dans l'interface ; verifier les limites Strapi/provider/proxy.
+
+### Regles de suppression choisies
+
+**Une photo retiree ou remplacee est supprimee physiquement apres une sauvegarde reussie,
+meme si un autre produit ou une categorie l'utilise encore.** Ce comportement a ete
+explicitement choisi ; ne pas introduire de conservation des photos partagees sans
+decision metier.
+
+Sur `PUT`, les controllers produit/categorie comparent les URLs precedentes aux URLs
+encore presentes dans le payload fusionne avec l'entree precedente. Une photo principale
+deplacee dans la galerie du meme produit n'est pas supprimee.
+
+Sur `DELETE`, ils chargent les URLs de toutes les versions du document avant sa suppression,
+puis nettoient les fichiers uniquement si la suppression retourne un statut 2xx.
+Les doublons d'URL sont dedupliques.
+
+`removeImages` :
+
+1. Ignore les URLs externes et les chemins hors prefixe `/uploads/`.
+2. Refuse les segments de traversee et verifie le chemin reel dans le dossier upload.
+3. Cherche un fichier dans `plugin::upload.file` par URL.
+4. S'il est gere par Strapi, utilise le service upload pour supprimer original, formats et fiche media.
+5. Sinon, supprime le fichier local historique avec `unlink`.
+6. Journalise les fichiers deja absents et remonte les autres erreurs.
+
+Les chemins historiques de certaines images ont ete migres de `/img/product/...` et
+`/img/category/...` vers `/uploads/product/...` et `/uploads/category/...`.
+Ces fichiers copies manuellement ne possedent pas necessairement une fiche media.
+
+### Consequences a connaitre
+
+- Annuler avant la sauvegarde ne declenche pas d'upload ni de suppression.
+- Un upload peut reussir puis l'enregistrement echouer : le fichier reste dans Strapi.
+  Les URLs deja uploadees sont conservees dans l'etat pour une nouvelle tentative, mais
+  abandonner le formulaire peut laisser des medias orphelins.
+- L'ecriture en base et le nettoyage disque ne sont pas une transaction atomique.
+  Une erreur de nettoyage peut produire une reponse 500 indiquant que le contenu a
+  deja ete enregistre/supprime. Lire ce message avant de repeter la mutation.
+- Les controllers personnalises couvrent l'API commerce. Une mutation directe via le
+  Document Service, un script, l'import ou l'admin native ne passe pas automatiquement
+  par ces controllers. Ne pas supposer une politique de suppression globale.
+- Une photo encore utilisee dans une version publiee peut etre effacee lors d'une
+  modification du brouillon : la politique actuelle ne protege pas les autres references.
+- Il n'existe pas de nettoyage retroactif des fichiers orphelins d'anciennes suppressions.
+
+## 9. Brouillons, publication et import
+
+### Incident historique et reparation
+
+L'ancien import creait directement les lignes avec `strapi.db.query(...).create()` et
+`publishedAt`. Certains documents n'avaient alors qu'une version publiee, sans brouillon.
+La creation d'un produit lie a une telle categorie echouait avec :
+
+```text
+Document with id "<documentId>", locale "null" not found
+```
+
+La cause etait le brouillon de categorie manquant, pas necessairement une langue absente
+ou un probleme de fichier. Le cas confirme concernait une categorie Fitness.
+
+`restoreMissingDrafts` s'execute au demarrage avant l'import :
+
+1. Dans une transaction, parcourt categories, produits puis commandes.
+2. Detecte les documentIds publies sans brouillon.
+3. Utilise `discardDraft` du Document Service pour recreer un brouillon depuis le publie.
+4. Apres creation de toutes les cibles, retablit les relations des documents restaures :
+   parent/enfants/produits pour les categories, categories pour les produits.
+5. Ne remplace pas les brouillons deja presents et ne republie pas les documents.
+
+Le nom `discardDraft` est trompeur dans ce contexte : il sert ici a copier le publie en
+brouillon **uniquement lorsque ce brouillon est absent**. Ne pas l'appeler sans ce garde,
+au risque d'ecraser un brouillon contenant des modifications.
+
+La reparation verifie tous les documents a chaque demarrage. Elle n'est pas encore une
+migration ponctuelle marquee comme executee. Elle suppose les schemas actuels non
+localises ; une introduction de l'i18n imposerait de distinguer aussi les locales.
+
+### Import historique
+
+`strapi\src\index.ts` cherche `..\data` depuis le repertoire de lancement Strapi :
+
+| Fichier | Structure attendue |
+| --- | --- |
+| `data\categories.json` | Tableau de categories |
+| `data\products.json` | Objet contenant `products` |
+| `data\order.json` | Objet contenant `orders` |
+
+Ce dossier n'est pas present dans la racine inspectee. Son absence affiche
+`Data directory not found, skipping import` et n'empeche pas le serveur de demarrer.
+
+L'import actuel utilise `strapi.documents(...).create({ status: 'published', data })`.
+Les categories et leurs relations utilisent les documentIds ; les references JSON
+`items.productId` des commandes restent issues des IDs de produits ou de l'identifiant
+historique en repli. Les entrees trouvees par `externalId` sont ignorees, pas mises a jour.
+Le `status` des anciennes commandes est mappe vers `orderStatus`.
+
+L'import est sequentiel et depend de l'ordre des categories : un parent doit avoir ete
+traite avant son enfant. Une categorie produit introuvable est filtree ; un parent
+introuvable devient `null`. Il n'y a pas encore de rapport strict de references manquantes,
+de validation runtime complete des JSON ni de transaction globale de l'import.
+Les dates historiques et les anciennes URLs ne sont pas automatiquement normalisees.
+Un futur import peut donc reintroduire des chemins `/img/...` s'ils sont presents dans
+ses fichiers.
+
+### Publication : limite a traiter avant une boutique publique
+
+Les lectures admin ne fournissent pas de `status` explicite. L'admin ajoute encore
+`publishedAt` dans le payload de creation et ne propose pas de commande explicite de
+publication lors des modifications.
+
+Ne pas considerer cette date comme un substitut fiable a l'API de publication Strapi 5.
+L'import publie explicitement, mais le flux admin doit encore definir une politique
+coherente : travailler en brouillon puis publier, ou publier les changements immediatement.
+Verifier les lectures `status=draft` et `status=published` avant de brancher un frontend.
+Cette distinction est aussi critique pour la suppression physique des photos.
+
+L'ancien content type `product-detail` a ete retire : pas de route, schema ou editeur
+actuel. Ne pas le reutiliser implicitement ; un remplacement futur exige un nouveau modele.
+
+## 10. Maintenance et verification
+
+### Commandes disponibles
+
+Depuis chaque dossier concerne :
+
+```powershell
+# Dans admin
+npm run build
+npm run preview
+```
+
+```powershell
+# Dans strapi
+npx tsc --noEmit
+npm run build
+npm run start
+```
+
+`admin:build` execute `tsc -b` puis `vite build`.
+`strapi:start` sert l'application preparee pour la production ; construire avant.
+Le preview Vite sert le build statique mais ne configure pas le proxy de developpement
+avec injection de token. Ce n'est pas une solution de deploiement de l'API.
+
+Aucun script `test` ni suite automatisee dediee a l'admin commerce n'est defini dans les
+manifestes actuels. Des verifications ponctuelles ont couvert creation/modification de
+commande, creation de produit avec relations, uploads multiples, fichiers physiques,
+miniatures, suppression et reponses 204. Ces scripts ponctuels ne constituent pas une
+suite persistante disponible via `npm test`.
+
+### Checklist de non-regression
+
+| Modification | Verification minimale |
+| --- | --- |
+| Formulaire | Creation et edition ; fermeture/annulation ; champs supplementaires preserves |
+| Relations categories | Parent, enfant, categorie profonde, exclusion de cycle, liste > 100 |
+| Prix | Valeurs nulles, zero, decimales, promotion et unite API |
+| JSON commande | Racines invalides, nombres/booleens/null, objets imbriques, ajout/retrait d'article |
+| Upload | Principale, galerie multiple, categorie, URLs et existence disque des formats |
+| Retrait photo | Aucune suppression avant sauvegarde ; remplacement ; maintien dans la galerie |
+| Suppression contenu | 204 sans erreur JSON ; disparition de toutes les versions et des medias |
+| Publication | Comparer brouillon et publie avant/apres mutation |
+| Auth | Login Users & Permissions, expiration, droits insuffisants, deconnexion |
+| Provider / Strapi upgrade | Upload, remplacement, formats et suppression dans chaque sous-dossier |
+
+Utiliser des entrees et fichiers de test explicitement identifies, puis les nettoyer.
+Ne pas tester la suppression avec une vraie photo partagee : la politique actuelle
+la supprime definitivement pour tous les utilisateurs de cette URL.
+
+### Sauvegardes
+
+Les donnees SQLite et les images sont deux ensembles distincts : sauvegarder la base
+**et** `strapi\public\uploads`. Restaurer la base seule ne restaure pas les images effacees.
+Pour SQLite en cours d'utilisation, privilegier une sauvegarde coherente via l'API
+`better-sqlite3.backup()` ou arreter le serveur avant une copie.
+
+Des sauvegardes locales ont ete creees avant la migration des chemins et la reparation
+des brouillons, sous `strapi\.tmp\before-image-paths-*.db` et
+`strapi\.tmp\before-draft-repair-*.db`. Leur presence ne remplace pas une politique
+de sauvegarde testee. Ne jamais publier ces bases : elles peuvent contenir des donnees client.
+
+Ne pas supprimer `.tmp` comme simple cache : il contient la base par defaut.
+`dist`, `node_modules` et les declarations generees ne doivent pas remplacer les sources
+comme point d'edition.
+
+### Diagnostic rapide
+
+| Symptome | Premier controle |
+| --- | --- |
+| 400 document introuvable lors d'une relation | documentId valide, versions draft/published, relation cible |
+| 500 sur categories avec populate | Utiliser `populate[parent]=true` |
+| Erreur JSON apres DELETE | Retour 204 : ne pas parser un corps vide |
+| Photo conservee apres suppression | Mutation via controller commerce ? URL `/uploads/` ? Fiche media ? Logs de nettoyage ? |
+| 500 mais contenu disparu/enregistre | Lire le message de nettoyage ; verifier base et disque avant de reessayer |
+| Photo affichee en local mais pas en production | Proxy `/uploads`, origine, volume persistant et URL stockee |
+| Login refuse avec compte Strapi admin | Utiliser un compte Users & Permissions |
+| 403 upload/CRUD | Permissions du JWT ou du token injecte par Vite |
+| Produit modifie invisible sur boutique | Version publiee non mise a jour |
+
+## 11. Limites et evolution
+
+### Avant un deploiement
+
+1. Definir l'autorisation serveur et supprimer la dependance a un token privilegie
+   injecte par le serveur de developpement.
+2. Configurer HTTPS, CORS et reverse proxy `/api` et `/uploads`, ou des origines explicites.
+3. Definir publication, devise et precision monetaire.
+4. Mettre les uploads et la base sur un stockage persistant, avec sauvegarde/restauration.
+5. Gerer refresh/logout et l'expiration de session dans l'admin.
+
+### Ameliorations fonctionnelles et techniques
+
+- Pagination et recherche serveur : les limites actuelles impactent aussi les selections,
+  les statistiques et l'exclusion des descendants.
+- Selection produit : `CategorySelector` affiche les racines et enfants directs seulement ;
+  le tableau/select parent gerent deja des profondeurs arbitraires.
+- Prevention des cycles serveur : l'exclusion actuelle appartient uniquement a l'UI.
+- Normalisation de `parent`/`children` avec migration controlee.
+- Calcul des totaux et validation metier des articles commandes, si cette fonctionnalite
+  est souhaitee ; ne pas l'introduire silencieusement.
+- Affichage `fullName` dans le tableau commandes et fiches de consultation non JSON.
+- Validation serveur stricte des donnees JSON et reduction des `any` dans l'import.
+- Gestion atomique ou file de nettoyage des medias, rapport d'orphelins sans suppression aveugle.
+- Migration de la reparation des brouillons vers une migration versionnee.
+- Extraction des composants de `App.tsx` et ajout de tests permanents.
+- Accessibilite des modales : focus initial, piege de focus et touche Escape a completer.
+- Stockage objet/CDN : remplacer l'adaptation locale en preservant le contrat d'URLs.
+
+Le futur frontend doit consommer uniquement les donnees autorisees/publications souhaitees,
+sans token privilegie dans son bundle. Les SEO actuels sont des valeurs de contenu :
+leur presence dans l'API ne genere pas automatiquement les balises HTML de la boutique.
+
+## 12. Consignes pour un developpeur ou une IA
+
+Avant de modifier une fonctionnalite :
+
+1. Lire le schema concerne, le helper API, `initialFormValues` et `formData`.
+2. Verifier les controllers et helpers serveur affectes, pas uniquement l'interface.
+3. Distinguer ce qui est stocke en base, affiche dans l'admin et publie pour les clients.
+4. Reutiliser les helpers d'images, relations, montant et JSON existants.
+5. Preserver les champs JSON inconnus et les relations non exposes dans les formulaires.
+6. Sauvegarder avant migration, et verifier les anciennes versions publiees ainsi que les liens.
+7. Executer les commandes de verification adaptees et tester le resultat persistant.
+8. Mettre a jour ce document si le contrat API ou une regle metier change.
+
+Invariants a ne pas perdre :
+
+- `orderStatus` est l'etat metier ; `status` reste le parametre de publication Strapi.
+- Les ecritures de nouveaux documents utilisent le Document Service, pas la creation
+  directe de versions publiees avec le Query Engine.
+- Les images commerce restent des URLs, et la galerie produit reste un tableau de strings.
+- Les dossiers attendus sont `uploads\product` et `uploads\category`.
+- Une suppression physique intervient apres une mutation reussie, pas au clic de retrait.
+- La politique actuelle supprime les fichiers partages ; tout changement exige une decision.
+- Les reponses DELETE vides sont normales et ne constituent pas une erreur de parsing.
+- Les champs `*Cents` utilisent actuellement un facteur 100.
+- Les secrets restent dans l'environnement serveur ; aucun token dans le code/documentation.
+- Les fichiers `model-dashbord-html` sont une reference visuelle, pas une application a modifier.
+
+Le contenu de ce guide est une photographie du code. Pour une reprise ulterieure, commencer
+par comparer les manifestes, schemas, controllers et helpers cites avec leur etat courant.
