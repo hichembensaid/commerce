@@ -50,6 +50,7 @@ async function request<T>(path: string, init: RequestInit = {}, responseType?: '
   const token = getToken();
   const response = await fetch(`${API_URL}/api${path}`, {
     ...init,
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(init.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
@@ -71,6 +72,7 @@ async function request<T>(path: string, init: RequestInit = {}, responseType?: '
 export async function login(identifier: string, password: string) {
   const response = await request<{ jwt: string; user: AdminUser }>('/auth/local', {
     method: 'POST',
+    credentials: 'include',
     body: JSON.stringify({ identifier, password }),
   });
   sessionStorage.setItem(TOKEN_KEY, response.jwt);
@@ -81,11 +83,22 @@ export function getCurrentUser() {
   return request<AdminUser>('/users/me');
 }
 
-export async function getEntries(resource: ResourceKey) {
-  const response = await request<{ data: Entry[] }>(
-    `/${resource}?pagination[pageSize]=100&sort=createdAt:desc${resource === 'products' ? '&populate[categories][populate][0]=parent' : resource === 'categories' ? '&populate[parent]=true' : ''}`,
+export async function getEntries(resource: ResourceKey, page?: number, pageSize?: number, _categoryFilter?: string, categoryIds?: string[]) {
+  let pagination = '';
+  if (page && pageSize) {
+    pagination = `&pagination[page]=${page}&pagination[pageSize]=${pageSize}`;
+  } else {
+    pagination = '&pagination[pageSize]=100';
+  }
+  let categoryQuery = '';
+  if (resource === 'products' && categoryIds && categoryIds.length > 0) {
+    const idsFilter = categoryIds.map((id, i) => `&filters[$or][${i}][categories][documentId][$eq]=${id}`).join('');
+    categoryQuery = idsFilter;
+  }
+  const response = await request<{ data: Entry[]; meta?: { pagination?: { total: number; pageCount: number } } }>(
+    `/${resource}?sort=createdAt:desc${pagination}${categoryQuery}${resource === 'products' ? '&populate[categories][populate][0]=parent' : resource === 'categories' ? '&populate[parent]=true' : ''}`,
   );
-  return response.data;
+  return { data: response.data, total: response.meta?.pagination?.total ?? response.data.length };
 }
 
 export async function uploadImages(files: File[], folder?: 'category' | 'product'): Promise<string[]> {
@@ -94,7 +107,7 @@ export async function uploadImages(files: File[], folder?: 'category' | 'product
   const uploaded = await request<{ url: string }[]>(folder ? `/upload?mediaFolder=${folder}` : '/upload', { method: 'POST', body });
   if (!Array.isArray(uploaded) || uploaded.length !== files.length
     || uploaded.some((file) => !file || typeof file.url !== 'string' || !file.url)) {
-    throw new Error('Réponse d’upload invalide : vérifiez les fichiers dans la médiathèque Strapi avant de réessayer.');
+    throw new Error('Réponse d\'upload invalide : vérifiez les fichiers dans la médiathèque Strapi avant de réessayer.');
   }
   return uploaded.map((file) => file.url);
 }
@@ -126,5 +139,5 @@ export function getOverview() {
     getEntries('products'),
     getEntries('categories'),
     getEntries('orders'),
-  ]);
+  ]).then((results) => results.map((r) => r.data));
 }

@@ -1,0 +1,226 @@
+# Guide de déploiement production
+
+## Architecture
+
+```
+                    Nginx (port 80)
+                          |
+          +---------------+---------------+
+          |               |               |
+      /admin/         /api/          /uploads/
+          |               |               |
+          v               v               v
+    Admin (4173)    Strapi (1337)    Strapi (1337)
+```
+
+## Étapes de déploiement
+
+### 1. Builder l'admin React
+
+```powershell
+cd admin
+npm run build
+```
+
+Le build est généré dans `admin/dist/`.
+
+### 2. Servir l'admin en static
+
+Utiliser `vite preview` ou un serveur static :
+
+```powershell
+cd admin
+npm run preview -- --port 4173
+```
+
+Ou avec un serveur static (serve, http-server, etc.)
+
+### 3. Configurer Nginx
+
+Copier `nginx.conf` vers `/etc/nginx/nginx.conf` (Linux) ou adapter pour Windows.
+
+### 4. Démarrer les services
+
+```powershell
+# Terminal 1: Strapi
+cd strapi
+npm run start
+
+# Terminal 2: Admin preview
+cd admin
+npm run preview -- --port 4173
+
+# Terminal 3: Nginx
+nginx -c /path/to/commerce/nginx.conf
+```
+
+## Configuration HTTPS
+
+### Option 1 : Certificats Let's Encrypt (gratuit)
+
+```bash
+# Installer certbot
+sudo apt install certbot python3-certbot-nginx
+
+# Obtenir le certificat
+sudo certbot --nginx -d domain.com
+
+# Renouvellement automatique
+sudo certbot renew --dry-run
+```
+
+### Option 2 : Certificats auto-signés (développement)
+
+```bash
+# Générer les certificats
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout ssl/key.pem -out ssl/cert.pem \
+  -subj "/C=FR/ST=Region/L=Ville/O=Organisation/CN=domain.com"
+```
+
+### Option 3 : Certificats purchased
+
+Acheter un certificat auprès d'une autorité de certification (DigiCert, GlobalSign, etc.)
+
+### Configuration Nginx avec HTTPS
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name domain.com;
+
+    # Certificats
+    ssl_certificate /path/to/ssl/cert.pem;
+    ssl_certificate_key /path/to/ssl/key.pem;
+
+    # Configuration SSL recommandée
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+
+    # HSTS (force HTTPS)
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Rediriger HTTP vers HTTPS
+    server {
+        listen 80;
+        server_name domain.com;
+        return 301 https://$server_name$request_uri;
+    }
+}
+```
+
+### Certificats pour Strapi
+
+Strapi nécessite HTTPS pour les cookies sécurisés. Configurer dans `strapi/config/plugins.ts` :
+
+```typescript
+'users-permissions': {
+  config: {
+    jwtManagement: 'refresh',
+    sessions: {
+      httpOnly: true,
+      secure: true, // Requis pour HTTPS
+      sameSite: 'strict',
+    },
+  },
+},
+```
+
+## Variables d'environnement production
+
+### Strapi (strapi/.env)
+```
+HOST=0.0.0.0
+PORT=1337
+DATABASE_CLIENT=sqlite
+DATABASE_FILENAME=.tmp/data.db
+APP_KEYS=...
+ADMIN_JWT_SECRET=...
+API_TOKEN_SALT=...
+TRANSFER_TOKEN_SALT=...
+ENCRYPTION_KEY=...
+```
+
+### Admin (admin/.env)
+```
+VITE_API_URL=
+```
+- `VITE_API_URL` vide = utilise le proxy Nginx (même origine)
+- `VITE_API_URL=https://api.example.com` = appelle une origine différente
+
+## CORS
+
+Le CORS est configuré dans `strapi/config/middlewares.ts` via la variable d'environnement `CORS_ORIGIN`.
+
+### Configuration
+
+```bash
+# Dans strapi/.env
+CORS_ORIGIN=http://localhost:5173,http://localhost:4173,https://admin.example.com
+```
+
+### Origines par défaut
+
+- Développement : `http://localhost:5173` (Vite), `http://localhost:4173` (preview)
+- Production : origine(s) du frontend configurée(s) dans `CORS_ORIGIN`
+
+### Avec Nginx (même origine)
+
+Si l'admin et l'API passent par le même Nginx, le CORS n'est pas nécessaire car c'est la même origine.
+
+## Rate Limiting
+
+Le rate limiting est configuré dans `nginx.conf` pour protéger contre les attaques par force brute et les abus API.
+
+### Zones configurées
+
+| Zone | Limite | Usage |
+|------|--------|-------|
+| `common` | 10 req/s | Pages statiques, uploads |
+| `api` | 5 req/s | API Strapi |
+| `login` | 3 req/min | Connexion (protection brute force) |
+
+### Personnalisation
+
+```nginx
+# Ajuster les limites
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+```
+
+### Tester le rate limiting
+
+```bash
+# Tester avec curl
+for i in {1..10}; do curl -I http://domain.com/api/products; done
+```
+
+Après 5 requêtes, Nginx retournera `503 Service Temporarily Unavailable`.
+
+## Security Headers
+
+Les headers de sécurité sont configurés dans `nginx.conf` pour protéger contre les attaques courantes.
+
+### Headers activés
+
+| Header | Valeur | Protection |
+|--------|--------|------------|
+| X-Frame-Options | SAMEORIGIN | Empêche le clickjacking |
+| X-Content-Type-Options | nosniff | Empêche le MIME sniffing |
+| X-XSS-Protection | 1; mode=block | Protection XSS (legacy) |
+| Referrer-Policy | strict-origin-when-cross-origin | Contrôle le referer |
+| Content-Security-Policy | default-src 'self'... | Prévention XSS et injections |
+
+### HSTS (HTTPS uniquement)
+
+Activer HSTS en HTTPS pour forcer les connexions sécurisées :
+
+```nginx
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+```
+
+- `max-age=31536000` = 1 an
+- `includeSubDomains` = s'applique aux sous-domaines

@@ -230,7 +230,9 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getOverview().then(setData).catch((loadError) => setError(messageOf(loadError)));
+    getOverview().then(([productsData, categoriesData, ordersData]) => {
+      setData([productsData, categoriesData, ordersData]);
+    }).catch((loadError) => setError(messageOf(loadError)));
   }, []);
 
   const [products, categories, orders] = data ?? [[], [], []];
@@ -302,8 +304,10 @@ function CatalogLink({ icon: Icon, label, count, onClick }: {
 
 function ResourceView({ resource }: { resource: ResourceKey }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [allEntries, setAllEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selected, setSelected] = useState<Entry | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [creating, setCreating] = useState(false);
@@ -311,14 +315,64 @@ function ResourceView({ resource }: { resource: ResourceKey }) {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 10;
 
   useEffect(() => {
-    getEntries(resource).then(setEntries).catch((loadError) => setError(messageOf(loadError)));
+    setCurrentPage(1);
+  }, [selectedCategory, query]);
+
+  const categoryIdsForFilter = useMemo(() => {
+    if (resource !== 'products' || !selectedCategory || !allEntries) return undefined;
+    const parentCategory = allEntries.find(c => {
+      const name = recordString(c.nameFr) || recordString(c.name);
+      return name === selectedCategory;
+    });
+    if (!parentCategory) return undefined;
+    const parentId = String(parentCategory.documentId ?? parentCategory.id);
+    const ids = [parentId];
+    for (const cat of allEntries) {
+      const catParentId = categoryParentId(cat);
+      if (catParentId === parentId) {
+        ids.push(String(cat.documentId ?? cat.id));
+      }
+    }
+    return ids;
+  }, [selectedCategory, allEntries, resource]);
+
+  useEffect(() => {
+    if (resource === 'products') {
+      getEntries('products', currentPage, pageSize, undefined, categoryIdsForFilter)
+        .then((result) => {
+          setEntries(result.data);
+          setTotalCount(result.total);
+        })
+        .catch((loadError) => setError(messageOf(loadError)));
+    } else {
+      getEntries(resource)
+        .then((result) => {
+          setEntries(result.data);
+          setTotalCount(result.total);
+        })
+        .catch((loadError) => setError(messageOf(loadError)));
+    }
+  }, [resource, currentPage, categoryIdsForFilter]);
+
+  useEffect(() => {
+    if (resource === 'products') {
+      getEntries('categories')
+        .then((result) => setAllEntries(result.data))
+        .catch(() => {});
+    } else {
+      setAllEntries(null);
+    }
   }, [resource]);
 
   async function refreshEntries() {
-    const updatedEntries = await getEntries(resource);
-    setEntries(updatedEntries);
+    const result = await getEntries(resource, currentPage, pageSize);
+    setEntries(result.data);
+    setTotalCount(result.total);
   }
 
   async function saveEntry(data: Record<string, unknown>) {
@@ -366,10 +420,47 @@ function ResourceView({ resource }: { resource: ResourceKey }) {
     }
   }
 
-  const filtered = useMemo(() => (entries ?? []).filter((entry) => {
-    const name = displayName(entry, resource).toLocaleLowerCase('fr');
-    return name.includes(query.toLocaleLowerCase('fr'));
-  }), [entries, query, resource]);
+  const filtered = useMemo(() => {
+    if (!entries) return [];
+    if (!query) return entries;
+    return entries.filter((entry) => {
+      const name = displayName(entry, resource).toLocaleLowerCase('fr');
+      return name.includes(query.toLocaleLowerCase('fr'));
+    });
+  }, [entries, query, resource]);
+
+  const parentCategories = useMemo(() => {
+    if (resource !== 'products' || !allEntries) return [];
+    const parents = new Map<string, Entry>();
+    for (const cat of allEntries) {
+      const parentId = categoryParentId(cat);
+      if (!parentId) {
+        const name = recordString(cat.nameFr) || recordString(cat.name);
+        if (name) parents.set(name, cat);
+      }
+    }
+    return Array.from(parents.values()).map(cat => ({
+      id: String(cat.documentId ?? cat.id),
+      name: recordString(cat.nameFr) || recordString(cat.name) || 'Sans nom',
+    })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  }, [allEntries, resource]);
+
+  const groupedProducts = useMemo(() => {
+    if (resource !== 'products') return null;
+    const groups = new Map<string, Map<string, Entry[]>>();
+    for (const entry of filtered) {
+      const cats = productCategoryNames(entry.categories);
+      const parentName = cats.categories[0] || 'Non catégorisé';
+      const subName = cats.subcategories[0] || 'Sans sous-catégorie';
+      if (!groups.has(parentName)) groups.set(parentName, new Map());
+      const subMap = groups.get(parentName)!;
+      if (!subMap.has(subName)) subMap.set(subName, []);
+      subMap.get(subName)!.push(entry);
+    }
+    return groups;
+  }, [filtered, resource]);
+
+  const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
     <div className="page-content">
@@ -392,11 +483,32 @@ function ResourceView({ resource }: { resource: ResourceKey }) {
       <section className="panel resource-panel">
         <div className="resource-toolbar">
           <div className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Rechercher un(e) ${resources[resource].singular}`} aria-label="Rechercher" /></div>
+          {resource === 'products' && parentCategories.length > 0 && (
+            <select
+              className="category-filter"
+              value={selectedCategory}
+              onChange={(event) => { setSelectedCategory(event.target.value); setCurrentPage(1); }}
+            >
+              <option value="">Toutes les catégories</option>
+              {parentCategories.map((cat) => (
+                <option key={cat.id} value={cat.name}>{cat.name}</option>
+              ))}
+            </select>
+          )}
         </div>
         {resource === 'orders' ? (
           <OrdersTable
             orders={filtered}
             loading={!entries && !error}
+            onView={setSelected}
+            onEdit={setEditing}
+            onDelete={setDeleting}
+          />
+        ) : resource === 'products' && groupedProducts ? (
+          <GroupedProductsTable
+            groupedProducts={groupedProducts}
+            loading={!entries && !error}
+            editable
             onView={setSelected}
             onEdit={setEditing}
             onDelete={setDeleting}
@@ -412,6 +524,25 @@ function ResourceView({ resource }: { resource: ResourceKey }) {
             onEdit={setEditing}
             onDelete={setDeleting}
           />
+        )}
+        {resource === 'products' && totalPages > 1 && (
+          <div className="table-pagination">
+            <button
+              className="pagination-button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => p - 1)}
+            >
+              Précédent
+            </button>
+            <span className="pagination-info">Page {currentPage} sur {totalPages}</span>
+            <button
+              className="pagination-button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setCurrentPage(p => p + 1)}
+            >
+              Suivant
+            </button>
+          </div>
         )}
       </section>
       {(creating || editing) && (
@@ -515,6 +646,69 @@ function ResourceTable({
   );
 }
 
+function GroupedProductsTable({
+  groupedProducts, loading, editable, onView, onEdit, onDelete,
+}: {
+  groupedProducts: Map<string, Map<string, Entry[]>>;
+  loading: boolean;
+  editable: boolean;
+  onView: (entry: Entry) => void;
+  onEdit: (entry: Entry) => void;
+  onDelete: (entry: Entry) => void;
+}) {
+  if (loading) return <div className="table-state">Chargement du catalogue…</div>;
+  if (!groupedProducts.size) return <div className="table-state">Aucun produit ne correspond à cette recherche.</div>;
+  return (
+    <div className="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Produit</th>
+          <th>Catégorie</th>
+          <th>Sous-catégorie</th>
+          <th>Prix</th>
+          <th>Prix promo</th>
+          <th>Disponibilité</th>
+          <th>Créé le</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody>
+          {Array.from(groupedProducts.entries()).map(([parentName, subGroups]) => {
+            const subCategories = Array.from(subGroups.entries());
+            return subCategories.map(([subName, products], subIndex) => {
+              const isFirstSub = subIndex === 0;
+              return products.map((entry, productIndex) => {
+                const title = displayName(entry, 'products');
+                const image = typeof entry.image === 'string' ? entry.image : '';
+                return (
+                  <tr key={entry.documentId ?? entry.id}>
+                    <td>
+                      <div className="entry-cell">
+                        {image ? <img src={resolveImage(image)} alt="" /> : <span className="entry-placeholder"><PackageOpen size={17} /></span>}
+                        <div><strong>{title}</strong></div>
+                      </div>
+                    </td>
+                    {isFirstSub && productIndex === 0 && (
+                      <td rowSpan={Array.from(subGroups.values()).reduce((sum, arr) => sum + arr.length, 0)} className="category-group-header">
+                        <span className="category-group-name">{parentName}</span>
+                      </td>
+                    )}
+                    <td><span className="subcategory-label">{subName}</span></td>
+                    <td>{formatPrice(typeof entry.originalPriceCents === 'number' ? entry.originalPriceCents : entry.priceCents)}</td>
+                    <td>{isOnPromotion(entry) ? <strong className="promo-price">{formatPrice(entry.priceCents)}</strong> : <span className="muted-cell">—</span>}</td>
+                    <td><span className={`status-pill ${entry.stockStatus === 'out_of_stock' ? 'status-muted' : 'status-green'}`}>{stockLabel(entry.stockStatus)}</span></td>
+                    <td className="muted-cell">{formatDate(entry.createdAt)}</td>
+                    <td><RowActions entry={entry} editable={editable} onView={onView} onEdit={onEdit} onDelete={onDelete} /></td>
+                  </tr>
+                );
+              });
+            });
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function CategoryNames({ names }: { names: string[] }) {
   if (!names.length) return <span className="muted-cell">—</span>;
   return (
@@ -610,7 +804,7 @@ function EntryEditor({
   useEffect(() => {
     if (resource === 'products' || resource === 'categories') {
       getEntries('categories')
-        .then(setCategories)
+        .then((result) => setCategories(result.data))
         .catch((loadError) => setCategoryError(messageOf(loadError)))
         .finally(() => setCategoriesLoading(false));
     }

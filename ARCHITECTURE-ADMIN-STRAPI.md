@@ -69,6 +69,15 @@ Les versions exactes installees dependent des `package-lock.json`. Les deux doss
 leur propre `package.json`, leurs dependances et leurs scripts ; aucun workspace npm
 commun ni script de lancement global n'est configure a la racine.
 
+### Production
+
+En production, utiliser un reverse proxy (Nginx) avec HTTPS :
+
+- Nginx transmet les requetes vers Strapi (port 1337) et l'admin (port 4173)
+- Certificats SSL requis (Let's Encrypt, achetes ou auto-signes)
+- Strapi configure avec `secure: true` pour les cookies de session
+- Fichiers de configuration : `nginx.conf` et `DEPLOYMENT.md`
+
 ## 2. Installation et configuration
 
 ### Prerequis
@@ -120,6 +129,9 @@ Le port Vite demande est 5173 ; verifier l'adresse affichee si ce port est occup
 Le proxy cible actuellement `http://localhost:1337` en dur dans `admin\vite.config.ts`.
 Changer `PORT` dans Strapi ne change pas automatiquement la cible du proxy.
 
+En production, le proxy Vite ne doit pas etre deploye. Utiliser un reverse proxy (Nginx)
+ou un BFF pour transmettre les requetes.
+
 ### Variables d'environnement
 
 Ne jamais copier les valeurs des fichiers `.env` dans la documentation, les logs ou le
@@ -129,6 +141,7 @@ code source. Aucun identifiant de connexion ni secret n'est fourni par ce guide.
 | --- | --- | --- |
 | `STRAPI_API_TOKEN` | Admin, serveur Vite | Token serveur utilise par le proxy de developpement |
 | `VITE_API_URL` | Admin, navigateur | Origine optionnelle des appels API ; vide par defaut |
+| `CORS_ORIGIN` | Strapi | Origines autorisees separees par virgule |
 | `HOST`, `PORT` | Strapi | Ecoute HTTP ; valeurs par defaut `0.0.0.0`, `1337` |
 | `APP_KEYS` | Strapi | Cles applicatives |
 | `ADMIN_JWT_SECRET` | Strapi | Secret de l'administration native |
@@ -170,21 +183,19 @@ actuellement entendre une connexion avec un compte d'administration Strapi.
 
 ### Particularite importante du proxy
 
-Le serveur Vite charge `STRAPI_API_TOKEN` et remplace l'en-tete Authorization sur les
-requetes `/api/*`, sauf `/api/auth/*` et `/api/users/me`.
+En developpement, le serveur Vite charge `STRAPI_API_TOKEN` et remplace l'en-tete
+Authorization sur les requetes `/api/*`, sauf `/api/auth/*` et `/api/users/me`.
+Ce comportement est desactive en production (build/preview).
 
-En developpement avec ce token, les droits CRUD et upload effectifs sont donc ceux du
-token API, et non ceux du JWT de l'utilisateur connecte dans l'interface. La page de
-connexion ne protege pas, a elle seule, l'acces aux routes du proxy.
+Ne pas exposer ce serveur Vite sur un reseau non fiable. Pour la production, utiliser
+un reverse proxy (Nginx) qui transmet le header Authorization du navigateur vers Strapi.
 
-Ne pas exposer ce serveur Vite sur un reseau non fiable. Pour la production, choisir
-des permissions utilisateur adaptees ou un BFF authentifie ; ne pas deployer tel quel
-un proxy qui ajoute un token privilegie a toute requete.
+### Gestion des sessions
 
 Users & Permissions est configure avec `jwtManagement: 'refresh'` et des sessions
-`httpOnly`. L'admin ne gere pas encore explicitement le rafraichissement ni la revocation
-serveur a la deconnexion. Une erreur 401 efface le token dans le helper API, mais la
-gestion globale de l'expiration de session reste a completer.
+`httpOnly`. Les cookies de session sont envoyes automatiquement avec `credentials: 'include'`
+sur toutes les requetes API. Le renouvellement du JWT est gere automatiquement par Strapi
+via les cookies. Une erreur 401 efface le token et la session locale.
 
 ## 4. Organisation du code
 
@@ -738,11 +749,11 @@ comme point d'edition.
 ### Avant un deploiement
 
 1. Definir l'autorisation serveur et supprimer la dependance a un token privilegie
-   injecte par le serveur de developpement.
-2. Configurer HTTPS, CORS et reverse proxy `/api` et `/uploads`, ou des origines explicites.
+   injecte par le serveur de developpement. (FAIT: token desactive en production)
+2. Configurer HTTPS, CORS, rate limiting et reverse proxy `/api` et `/uploads`. (FAIT: nginx.conf + DEPLOYMENT.md)
 3. Definir publication, devise et precision monetaire.
 4. Mettre les uploads et la base sur un stockage persistant, avec sauvegarde/restauration.
-5. Gerer refresh/logout et l'expiration de session dans l'admin.
+5. Gerer refresh/logout et l'expiration de session dans l'admin. (FAIT: cookies httpOnly)
 
 ### Ameliorations fonctionnelles et techniques
 

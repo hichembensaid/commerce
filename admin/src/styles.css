@@ -139,6 +139,16 @@ tbody tr:hover { background: #fcfdfb; }
 .row-action { width: 29px; height: 29px; display: grid; place-items: center; border: 0; border-radius: 6px; color: #68786d; background: transparent; }
 .row-action:hover { color: #294d3b; background: #edf2eb; }
 .row-action-delete:hover { color: #a64e3c; background: #fbefeb; }
+.category-filter { padding: 8px 12px; border: 1px solid #e5e9e3; border-radius: 7px; background: #fff; font-size: 11px; color: #3e4d43; cursor: pointer; min-width: 160px; }
+.category-filter:focus { outline: 3px solid #dfe9d9; border-color: #9db59d; }
+.category-group-header { vertical-align: middle; background: #f8f9f6; }
+.category-group-name { font-weight: 600; color: #48584d; font-size: 11px; }
+.subcategory-label { font-size: 10px; color: #7e8a81; }
+.table-pagination { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 16px; border-top: 1px solid #eff1ee; }
+.pagination-button { padding: 6px 14px; border: 1px solid #e5e9e3; border-radius: 6px; background: #fff; color: #3e4d43; font-size: 11px; font-weight: 500; cursor: pointer; }
+.pagination-button:hover:not(:disabled) { background: #f2f4f0; border-color: #9db59d; }
+.pagination-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.pagination-info { font-size: 11px; color: #89948c; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(23, 38, 30, .48); }
 .editor-dialog, .details-dialog, .confirm-dialog { position: relative; width: min(100%, 660px); max-height: min(90vh, 850px); overflow-y: auto; padding: 25px; border: 1px solid #e8ebe5; border-radius: 12px; background: #fff; box-shadow: 0 22px 70px rgba(22, 38, 28, .2); }
 .editor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
