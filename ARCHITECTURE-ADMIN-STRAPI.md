@@ -619,9 +619,9 @@ Le nom `discardDraft` est trompeur dans ce contexte : il sert ici a copier le pu
 brouillon **uniquement lorsque ce brouillon est absent**. Ne pas l'appeler sans ce garde,
 au risque d'ecraser un brouillon contenant des modifications.
 
-La reparation verifie tous les documents a chaque demarrage. Elle n'est pas encore une
-migration ponctuelle marquee comme executee. Elle suppose les schemas actuels non
-localises ; une introduction de l'i18n imposerait de distinguer aussi les locales.
+La reparation verifie les documents a chaque demarrage. Elle n'est pas une migration
+ponctuelle marquee comme executee. Elle suppose les schemas actuels non localises ; une
+introduction de l'i18n imposerait de distinguer aussi les locales.
 
 ### Import historique
 
@@ -633,14 +633,25 @@ localises ; une introduction de l'i18n imposerait de distinguer aussi les locale
 | `data\products.json` | Objet contenant `products` |
 | `data\order.json` | Objet contenant `orders` |
 
-Ce dossier n'est pas present dans la racine inspectee. Son absence affiche
-`Data directory not found, skipping import` et n'empeche pas le serveur de demarrer.
+Si ce dossier est absent, l'import est ignore et Strapi continue son demarrage. L'import
+est marque comme termine uniquement apres une execution complete ; si le dossier n'existe
+pas encore, il pourra donc etre importe lors d'un prochain demarrage apres son ajout.
 
 L'import actuel utilise `strapi.documents(...).create({ status: 'published', data })`.
 Les categories et leurs relations utilisent les documentIds ; les references JSON
 `items.productId` des commandes restent issues des IDs de produits ou de l'identifiant
 historique en repli. Les entrees trouvees par `externalId` sont ignorees, pas mises a jour.
 Le `status` des anciennes commandes est mappe vers `orderStatus`.
+
+L'import initial est execute par `importInitialDataOnce` au bootstrap. Le marqueur
+`initial-json-import-v1` est conserve dans le core store Strapi avec `type: 'core'` et
+`name: 'commerce'`, et n'est ecrit qu'apres la fin complete de l'import. Une fois ce marqueur
+present, les redemarrages ne relisent plus les fichiers et affichent un message de saut.
+Les nouveaux changements aux JSON ne sont donc pas synchronises automatiquement. Pour
+relancer volontairement l'import, retirer ce marqueur du core store ; les enregistrements
+deja presents seront toujours ignores par `externalId`, et seuls les enregistrements
+manquants seront crees. Ne pas supprimer le contenu de la base pour faire disparaitre les
+messages de demarrage.
 
 L'import est sequentiel et depend de l'ordre des categories : un parent doit avoir ete
 traite avant son enfant. Une categorie produit introuvable est filtree ; un parent
