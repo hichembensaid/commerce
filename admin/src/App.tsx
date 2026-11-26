@@ -1,72 +1,39 @@
 ﻿import { useEffect, useState } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Login from './components/Login';
-import Dashboard from './pages/Dashboard';
-import Products from './pages/Products';
-import Categories from './pages/Categories';
-import Orders from './pages/Orders';
+import { adminModules, getAdminModule, type AdminModuleKey } from './adminModules';
 import {
   ChevronDown,
   CircleHelp,
-  ClipboardList,
   DoorOpen,
-  LayoutDashboard,
   Leaf,
   Menu,
-  PackageOpen,
-  Shapes,
 } from 'lucide-react';
 import {
-  clearToken,
   getCurrentUser,
-  getToken,
-  resources,
+  logout,
   type AdminUser,
-  type ResourceKey,
 } from './api';
-
-type ViewKey = 'overview' | ResourceKey;
-
-const navigation: { key: ViewKey; label: string; icon: typeof LayoutDashboard }[] = [
-  { key: 'overview', label: 'Vue d’ensemble', icon: LayoutDashboard },
-  { key: 'products', label: 'Produits', icon: PackageOpen },
-  { key: 'categories', label: 'Catégories', icon: Shapes },
-  { key: 'orders', label: 'Commandes', icon: ClipboardList },
-];
 
 
 function App() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [view, setView] = useState<ViewKey>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const view = getAdminModule(location.pathname).key as AdminModuleKey;
 
   useEffect(() => {
-    const route = location.pathname.slice(1);
-    setView(route === 'products' || route === 'categories' || route === 'orders' ? route : 'overview');
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!getToken()) {
-      setAuthReady(true);
-      return;
-    }
-
     getCurrentUser()
       .then(setUser)
-      .catch(() => {
-        clearToken();
-        setUser(null);
-      })
+      .catch(() => setUser(null))
       .finally(() => setAuthReady(true));
   }, []);
 
-  function signOut() {
-    clearToken();
+  async function signOut() {
+    await logout();
     setUser(null);
-    setView('overview');
     navigate('/');
   }
 
@@ -82,20 +49,20 @@ function App() {
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
-      <aside className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}>
-        <a className="brand" href="/" onClick={(event) => { event.preventDefault(); navigate('/'); setView('overview'); setMobileMenuOpen(false); }}>
+      <aside id="main-sidebar" className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`} aria-label="Menu principal">
+        <a className="brand" href="/" onClick={(event) => { event.preventDefault(); navigate('/'); setMobileMenuOpen(false); }}>
           <span className="brand-mark"><Leaf size={21} strokeWidth={1.8} /></span>
           <span><strong>atelier</strong><small>Maison & mobilier</small></span>
         </a>
         <div className="nav-caption">Espace boutique</div>
         <nav className="side-nav" aria-label="Navigation principale">
-          {navigation.map(({ key, label, icon: Icon }) => (
+          {adminModules.map(({ key, path, label, icon: Icon }) => (
             <button
               key={key}
               className={`nav-item ${view === key ? 'nav-item-active' : ''}`}
+              aria-current={view === key ? 'page' : undefined}
               onClick={() => {
-                setView(key);
-                navigate(key === 'overview' ? '/' : `/${key}`);
+                navigate(path);
                 setMobileMenuOpen(false);
               }}
             >
@@ -110,7 +77,7 @@ function App() {
             <div className="help-icon"><CircleHelp size={17} /></div>
             <strong>Besoin d’aide ?</strong>
             <span>Retrouvez les repères de gestion de la boutique.</span>
-            <button onClick={() => window.open('http://localhost:1337/admin', '_blank', 'noopener')}>
+            <button onClick={() => window.open(`${import.meta.env.VITE_API_URL || 'http://localhost:1337'}/admin`, '_blank', 'noopener')}>
               Ouvrir Strapi
             </button>
           </div>
@@ -129,7 +96,7 @@ function App() {
 
       <main className="main-area">
         <header className="topbar">
-          <button className="icon-button mobile-menu-button" onClick={() => setMobileMenuOpen(true)} aria-label="Ouvrir le menu">
+          <button className="icon-button mobile-menu-button" onClick={() => setMobileMenuOpen(true)} aria-label="Ouvrir le menu" aria-expanded={mobileMenuOpen} aria-controls="main-sidebar">
             <Menu size={20} />
           </button>
           <div className="crumb"><span>Atelier</span><span className="crumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
@@ -142,18 +109,22 @@ function App() {
           </div>
         </header>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/orders" element={<Orders />} />
+          {adminModules.map(({ key, path, Component }) => (
+            <Route key={key} path={path} element={<Component />} />
+          ))}
+          <Route path="*" element={<DashboardRedirect />} />
         </Routes>
       </main>
     </div>
   );
 }
 
-function viewLabel(view: ViewKey) {
-  return view === 'overview' ? 'Vue d’ensemble' : resources[view].label;
+function DashboardRedirect() {
+  return <Navigate to="/" replace />;
+}
+
+function viewLabel(view: AdminModuleKey) {
+  return getAdminModule(view === 'overview' ? '/' : `/${view}`).label;
 }
 
 export default App;

@@ -76,7 +76,7 @@ export default function OrdersTable({
   if (!orders.length) return <div className="table-state">Aucune commande pour le moment.</div>;
   return (
     <div>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="Commandes" tabIndex={0}>
       <table className={compact ? '' : 'orders-table'}>
         <thead><tr>
           <th>Référence</th><th>Client</th><th>Date</th><th>Articles</th>{!compact && <th>Paiement</th>}<th>Montant</th><th>Statut</th>{!compact && <th>Actions</th>}

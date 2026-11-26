@@ -25,10 +25,10 @@ export default function Login({ onLogin }: { onLogin: (user: AdminUser) => void 
   return (
     <main className="login-page">
       <section className="login-story">
-        <a className="brand brand-light" href="#">
+        <div className="brand brand-light">
           <span className="brand-mark"><Leaf size={21} /></span>
           <span><strong>atelier</strong><small>Maison & mobilier</small></span>
-        </a>
+        </div>
         <div className="story-content">
           <span className="story-kicker">L’espace de la boutique</span>
           <h1>Des objets faits pour durer.<br /><em>Une boutique bien tenue.</em></h1>

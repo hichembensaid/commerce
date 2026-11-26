@@ -1,0 +1,109 @@
+import { Eye, PackageOpen, Pencil, Trash2 } from 'lucide-react';
+import { resources, type Entry, type ResourceKey } from '../api';
+import {
+  categoryParentId,
+  displayName,
+  formatDate,
+  formatPrice,
+  isOnPromotion,
+  orderedCategories,
+  productCategoryNames,
+  recordString,
+  relationRecords,
+  resolveImage,
+  stockLabel,
+} from './resourceUtils';
+
+export default function ResourceTable({
+  resource, entries, hierarchyEntries = entries, loading, editable, onView, onEdit, onDelete,
+}: {
+  resource: ResourceKey;
+  entries: Entry[];
+  hierarchyEntries?: Entry[];
+  loading: boolean;
+  editable: boolean;
+  onView: (entry: Entry) => void;
+  onEdit: (entry: Entry) => void;
+  onDelete: (entry: Entry) => void;
+}) {
+  if (loading) return <div className="table-state">Chargement du catalogue…</div>;
+  if (!entries.length) return <div className="table-state">Aucun élément ne correspond à cette recherche.</div>;
+  const visibleIds = new Set(entries.map((entry) => String(entry.documentId ?? entry.id)));
+  const rows = resource === 'categories'
+    ? orderedCategories(hierarchyEntries).filter(({ category }) => visibleIds.has(String(category.documentId ?? category.id)))
+    : entries.map((category) => ({ category, depth: 0 }));
+
+  return (
+    <div className="table-scroll" role="region" aria-label={resources[resource].label} tabIndex={0}>
+      <table>
+        <thead><tr>
+          <th>{resource === 'products' ? 'Produit' : 'Catégorie'}</th>
+          {resource === 'products' && <><th>Catégorie</th><th>Sous-catégorie</th><th>Prix</th><th>Prix promo</th><th>Disponibilité</th></>}
+          {resource === 'categories' && <th>Statut</th>}
+          <th>Créé le</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody>{rows.map(({ category: entry, depth }) => {
+          const title = displayName(entry, resource);
+          const image = typeof entry.image === 'string' ? entry.image : '';
+          const parent = relationRecords(entry.parent)[0];
+          const parentName = parent && (recordString(parent.nameFr) || recordString(parent.name));
+          return (
+            <tr key={entry.documentId ?? entry.id}>
+              <td><div
+                className={`entry-cell${resource === 'categories' ? ' category-table-entry' : ''}`}
+                style={resource === 'categories' ? { paddingLeft: depth * 24 } : undefined}
+              >
+                {resource === 'categories' && categoryParentId(entry) && <span className="category-branch" aria-hidden="true">↳</span>}
+                {image ? <img src={resolveImage(image)} alt="" /> : <span className="entry-placeholder"><PackageOpen size={17} /></span>}
+                <div>
+                  <strong>{title}</strong>
+                  {resource === 'categories' && <small className="category-table-context">
+                    {categoryParentId(entry) ? `Sous-catégorie${parentName ? ` de ${parentName}` : ''}` : 'Catégorie principale'}
+                  </small>}
+                </div>
+              </div></td>
+              {resource === 'products' && <>
+                <td><CategoryNames names={productCategoryNames(entry.categories).categories} /></td>
+                <td><CategoryNames names={productCategoryNames(entry.categories).subcategories} /></td>
+                <td>{formatPrice(typeof entry.originalPriceCents === 'number' ? entry.originalPriceCents : entry.priceCents)}</td>
+                <td>{isOnPromotion(entry) ? <strong className="promo-price">{formatPrice(entry.priceCents)}</strong> : <span className="muted-cell">—</span>}</td>
+                <td><span className={`status-pill ${entry.stockStatus === 'out_of_stock' ? 'status-muted' : 'status-green'}`}>{stockLabel(entry.stockStatus)}</span></td>
+              </>}
+              {resource === 'categories' && <td><span className={`status-pill ${entry.isActive === false ? 'status-muted' : 'status-green'}`}>{entry.isActive === false ? 'Inactive' : 'Active'}</span></td>}
+              <td className="muted-cell">{formatDate(entry.createdAt)}</td>
+              <td><RowActions entry={entry} editable={editable} onView={onView} onEdit={onEdit} onDelete={onDelete} /></td>
+            </tr>
+          );
+        })}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function CategoryNames({ names }: { names: string[] }) {
+  if (!names.length) return <span className="muted-cell">—</span>;
+  return (
+    <div className="category-names">
+      {names.map((name) => <span className="category-name" key={name}>{name}</span>)}
+    </div>
+  );
+}
+
+function RowActions({ entry, editable, onView, onEdit, onDelete }: {
+  entry: Entry;
+  editable: boolean;
+  onView: (entry: Entry) => void;
+  onEdit: (entry: Entry) => void;
+  onDelete: (entry: Entry) => void;
+}) {
+  return (
+    <div className="row-actions">
+      <button className="row-action" title="Consulter" aria-label="Consulter" onClick={() => onView(entry)}><Eye size={15} /></button>
+      {editable && <>
+        <button className="row-action" title="Modifier" aria-label="Modifier" onClick={() => onEdit(entry)}><Pencil size={14} /></button>
+        <button className="row-action row-action-delete" title="Supprimer" aria-label="Supprimer" onClick={() => onDelete(entry)}><Trash2 size={14} /></button>
+      </>}
+    </div>
+  );
+}
