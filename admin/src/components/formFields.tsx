@@ -16,7 +16,7 @@ export function FormSection({ title, children }: { title: string; children: Reac
 }
 
 export function FormField({
-  label, name, value, onChange, required, type = 'text', step, min, placeholder, multiline = false,
+  label, name, value, onChange, required, type = 'text', step, min, max, placeholder, multiline = false,
 }: {
   label: string;
   name: string;
@@ -26,6 +26,7 @@ export function FormField({
   type?: string;
   step?: string;
   min?: string;
+  max?: string;
   placeholder?: string;
   multiline?: boolean;
 }) {
@@ -34,7 +35,7 @@ export function FormField({
       <span>{label}{required && <i> *</i>}</span>
       {multiline
         ? <textarea value={String(value ?? '')} onChange={(event) => onChange(name, event.target.value)} rows={3} />
-        : <input type={type} step={step} min={min} required={required} value={String(value ?? '')} onChange={(event) => onChange(name, event.target.value)} placeholder={placeholder} />}
+        : <input type={type} step={step} min={min} max={max} required={required} value={String(value ?? '')} onChange={(event) => onChange(name, event.target.value)} placeholder={placeholder} />}
     </label>
   );
 }

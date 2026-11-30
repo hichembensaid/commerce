@@ -1,6 +1,5 @@
 import type { Entry } from '../api';
 import { FormField, FormSection, ImageUploadField, type FieldValue } from './formFields';
-import { recordString } from './resourceUtils';
 
 export default function CategoryFields({ values, setValue, categories, entry, loading, error, primaryFiles, setPrimaryFiles }: {
   values: Record<string, FieldValue>;
@@ -21,7 +20,6 @@ export default function CategoryFields({ values, setValue, categories, entry, lo
   return <>
     <FormSection title="Informations de la catégorie">
       <FormField label="Nom" name="name" value={values.name} onChange={setValue} required />
-      <FormField label="Nom français" name="nameFr" value={values.nameFr} onChange={setValue} />
       <FormField label="Slug" name="slug" value={values.slug} onChange={setValue} placeholder="ex. salle-a-manger" />
       <FormField label="Référence externe" name="externalId" value={values.externalId} onChange={setValue} />
       <FormField label="Description" name="description" value={values.description} onChange={setValue} multiline />
@@ -33,7 +31,7 @@ export default function CategoryFields({ values, setValue, categories, entry, lo
           <option value="">{loading ? 'Chargement des catégories…' : 'Sans catégorie parente (catégorie principale)'}</option>
           {orderedOptions.map(({ category, depth }) => (
             <option key={category.documentId ?? category.id} value={String(category.documentId ?? category.id)}>
-              {`${'\u00a0\u00a0\u00a0\u00a0'.repeat(depth)}${depth ? '↳ ' : ''}${recordString(category.nameFr) || category.name || 'Catégorie sans nom'}`}
+              {`${'\u00a0\u00a0\u00a0\u00a0'.repeat(depth)}${depth ? '↳ ' : ''}${category.name || 'Catégorie sans nom'}`}
             </option>
           ))}
         </select>

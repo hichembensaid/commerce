@@ -1,5 +1,14 @@
 import type { Entry, ResourceKey } from '../api';
 
+export function slugify(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function relationDocumentIds(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(relationDocumentIds);
   if (!value || typeof value !== 'object') return [];
@@ -83,11 +92,11 @@ export function productCategoryNames(value: unknown) {
   const subcategories = new Set<string>();
 
   for (const category of categories) {
-    const name = recordString(category.nameFr) || recordString(category.name);
+    const name = recordString(category.name);
     if (!name) continue;
 
     const parent = relationRecords(category.parent)[0];
-    const parentName = parent && (recordString(parent.nameFr) || recordString(parent.name));
+    const parentName = parent && recordString(parent.name);
     if (parentName) {
       parents.add(parentName);
       subcategories.add(name);
@@ -102,6 +111,9 @@ export function productCategoryNames(value: unknown) {
 export function displayName(entry: Entry, resource: ResourceKey) {
   if (resource === 'products') return entry.title ?? 'Produit sans nom';
   if (resource === 'categories') return entry.name ?? 'Catégorie sans nom';
+  if (resource === 'blogs') return entry.title ?? 'Article sans titre';
+  if (resource === 'blog-categories') return entry.name ?? 'Catégorie sans nom';
+  if (resource === 'pages') return entry.title ?? 'Page sans titre';
   if (resource === 'orders') return String(entry.externalId ?? `Commande ${entry.id}`);
   return String(entry.aboutTitle ?? entry.productId ?? `Détail ${entry.id}`);
 }

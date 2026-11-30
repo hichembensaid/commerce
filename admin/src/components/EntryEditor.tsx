@@ -5,10 +5,14 @@ import { messageOf } from '../utils';
 import Modal from './Modal';
 import ProductFields from './ProductFields';
 import CategoryFields from './CategoryFields';
+import BlogFields from './BlogFields';
+import BlogCategoryFields from './BlogCategoryFields';
+import PageFields from './PageFields';
 import OrderFields from './OrderFields';
 import { imageUrls, type FieldValue } from './formFields';
-import { relationDocumentIds } from './resourceUtils';
-import { formData, initialFormValues } from './resourceFormData';
+import { relationDocumentIds, relationRecords, slugify } from './resourceUtils';
+import { toRelatedProduct, type RelatedProduct } from './RelatedProductsPicker';
+import { applyPricing, formData, initialFormValues } from './resourceFormData';
 
 export default function EntryEditor({
   resource, entry, saving, error, onClose, onSave,
@@ -25,11 +29,13 @@ export default function EntryEditor({
   const [jsonError, setJsonError] = useState('');
   const [categories, setCategories] = useState<Entry[]>([]);
   const [categoryError, setCategoryError] = useState('');
-  const [categoriesLoading, setCategoriesLoading] = useState(resource !== 'orders');
+  const [categoriesLoading, setCategoriesLoading] = useState(resource === 'products' || resource === 'categories' || resource === 'blogs');
   const [selectedCategories, setSelectedCategories] = useState(() => relationDocumentIds(entry?.categories));
   const [primaryFiles, setPrimaryFiles] = useState<File[]>([]);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [relatedProducts, setRelatedProducts] = useState<RelatedProduct[]>(() => relationRecords(entry?.relatedProducts).map(toRelatedProduct));
   const [uploading, setUploading] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(false);
   const busy = saving || uploading;
 
   useEffect(() => {
@@ -37,6 +43,13 @@ export default function EntryEditor({
       getEntry('categories', entry).then((result) => {
         setValues(initialFormValues(resource, result.data));
       }).catch((loadError) => setCategoryError(messageOf(loadError)));
+    }
+
+    if (resource === 'blogs') {
+      getEntries('blog-categories')
+        .then(setCategories)
+        .catch((loadError) => setCategoryError(messageOf(loadError)))
+        .finally(() => setCategoriesLoading(false));
     }
 
     if (resource === 'products' || resource === 'categories') {
@@ -57,7 +70,14 @@ export default function EntryEditor({
   }, [resource]);
 
   function setValue(name: string, value: FieldValue) {
-    setValues((current) => ({ ...current, [name]: value }));
+    if (name === 'slug') setSlugTouched(true);
+    setValues((current) => {
+      const next = { ...current, [name]: value };
+      if (!entry && !slugTouched && (name === 'title' || name === 'name') && typeof value === 'string') next.slug = slugify(value);
+      return resource === 'products' && (name === 'price' || name === 'originalPrice' || name === 'discount' || name === 'discountEndDate')
+        ? applyPricing(next, name)
+        : next;
+    });
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -66,22 +86,23 @@ export default function EntryEditor({
     setJsonError('');
     setUploading(true);
     try {
-      formData(resource, values, selectedCategories);
+      formData(resource, values, selectedCategories, relatedProducts.map((product) => product.id));
+      const mediaFolder = resource === 'categories' ? 'category' : resource === 'blogs' || resource === 'blog-categories' ? 'blog' : 'product';
       const updatedValues = { ...values };
       if (primaryFiles.length) {
-        const [url] = await uploadImages(primaryFiles, resource === 'categories' ? 'category' : 'product');
+        const [url] = await uploadImages(primaryFiles, mediaFolder);
         updatedValues.image = url;
         setValue('image', url);
         setPrimaryFiles([]);
       }
       if (galleryFiles.length) {
-        const urls = await uploadImages(galleryFiles, 'product');
+        const urls = await uploadImages(galleryFiles, mediaFolder);
         updatedValues.images = [...imageUrls(values.images), ...urls].join('\n');
         setValue('images', updatedValues.images);
         setGalleryFiles([]);
       }
-      const data = formData(resource, updatedValues, selectedCategories);
-      if (!entry) data.publishedAt = new Date().toISOString();
+      const data = formData(resource, updatedValues, selectedCategories, relatedProducts.map((product) => product.id));
+      if (!entry && resource !== 'pages') data.publishedAt = new Date().toISOString();
       await onSave(data);
     } catch (submitError) {
       setJsonError(messageOf(submitError));
@@ -117,6 +138,9 @@ export default function EntryEditor({
               setPrimaryFiles={setPrimaryFiles}
               galleryFiles={galleryFiles}
               setGalleryFiles={setGalleryFiles}
+              relatedProducts={relatedProducts}
+              setRelatedProducts={setRelatedProducts}
+              currentId={entry ? String(entry.documentId ?? entry.id) : undefined}
             />
           )}
           {resource === 'categories' && (
@@ -131,6 +155,28 @@ export default function EntryEditor({
               setPrimaryFiles={setPrimaryFiles}
             />
           )}
+          {resource === 'blogs' && (
+            <BlogFields
+              values={values}
+              setValue={setValue}
+              categories={categories}
+              loading={categoriesLoading}
+              error={categoryError}
+              primaryFiles={primaryFiles}
+              setPrimaryFiles={setPrimaryFiles}
+              galleryFiles={galleryFiles}
+              setGalleryFiles={setGalleryFiles}
+            />
+          )}
+          {resource === 'blog-categories' && (
+            <BlogCategoryFields
+              values={values}
+              setValue={setValue}
+              primaryFiles={primaryFiles}
+              setPrimaryFiles={setPrimaryFiles}
+            />
+          )}
+          {resource === 'pages' && <PageFields values={values} setValue={setValue} />}
           {resource === 'orders' && <OrderFields values={values} setValue={setValue} entry={entry} />}
         </fieldset>
         {(jsonError || error) && <div className="form-error" role="alert">{jsonError || error}</div>}

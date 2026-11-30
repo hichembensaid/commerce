@@ -289,6 +289,8 @@ Strapi 5 et les relations du Document Service.
 | `images` | JSON, convention admin : tableau de strings URL |
 | `priceCents` | Prix de vente, entier |
 | `originalPriceCents` | Prix initial, entier optionnel |
+| `discountPercent` | Remise en pourcentage (entier 0-100) |
+| `discountEndDate` | Fin de la remise ; sans date ou date depassee, l'API renvoie le prix initial |
 | `stockStatus` | `in_stock`, `out_of_stock`, `pre_order` |
 | `tags` | JSON, convention admin : tableau de strings |
 | `categories` | Relation many-to-many vers categorie |
@@ -303,9 +305,8 @@ le contenu du JSON `promotion`.
 | Champ | Type / usage |
 | --- | --- |
 | `name` | Nom obligatoire |
-| `nameFr` | Nom francais optionnel |
 | `externalId`, `slug` | Strings uniques |
-| `description`, `descriptionFr` | Textes |
+| `description` | Texte |
 | `parent` | Relation many-to-one vers une categorie |
 | `children` | Relation one-to-many vers categorie |
 | `products` | Relation many-to-many avec `inversedBy: categories` |
@@ -315,7 +316,7 @@ le contenu du JSON `promotion`.
 | `isActive` | Booleen, defaut true |
 | `metaTitle`, `metaDescription` | SEO |
 
-Le formulaire expose `description`, mais pas `descriptionFr` ni `icon`.
+Le formulaire expose `description`, mais pas `icon`.
 Les attributs `parent` et `children` ne declarent pas de paire `mappedBy`/`inversedBy`.
 L'interface construit l'arbre en lisant `parent`, pas en supposant que `children` est
 synchronise. Toute correction du schema relationnel exige une migration et une verification

@@ -15,11 +15,14 @@ export type Entry = {
   isActive?: boolean; sortOrder?: unknown; metaTitle?: unknown; metaDescription?: unknown;
   [key: string]: unknown;
 };
-export type ResourceKey = 'products' | 'categories' | 'orders';
+export type ResourceKey = 'products' | 'categories' | 'orders' | 'blogs' | 'blog-categories' | 'pages';
 export const resources: Record<ResourceKey, { label: string; singular: string }> = {
   products: { label: 'Produits', singular: 'produit' },
   categories: { label: 'Catégories', singular: 'catégorie' },
   orders: { label: 'Commandes', singular: 'commande' },
+  blogs: { label: 'Articles de blog', singular: 'article' },
+  'blog-categories': { label: 'Catégories de blog', singular: 'catégorie de blog' },
+  pages: { label: 'Pages', singular: 'page' },
 };
 export type Pagination = { page: number; pageSize: number; pageCount: number; total: number };
 export type PagedEntries = { data: Entry[]; pagination: Pagination };
@@ -84,7 +87,12 @@ export async function logout() {
   clearToken();
 }
 
-export function getCurrentUser() { return request<AdminUser>('/users/me'); }
+export async function getCurrentUser() {
+  // Le jeton d'accès n'est gardé qu'en mémoire : après un rafraîchissement de page, on le
+  // redemande avec le cookie de session (sans jeton, Strapi répond 403 et non 401).
+  if (!accessToken) await refreshAccessToken();
+  return request<AdminUser>('/users/me');
+}
 
 export async function getEntriesPaged(resource: ResourceKey, options: { page?: number; pageSize?: number; search?: string; status?: string; parent?: string } = {}): Promise<PagedEntries> {
   const page = options.page ?? 1;
@@ -97,10 +105,11 @@ export async function getEntriesPaged(resource: ResourceKey, options: { page?: n
   if (resource === 'orders' && options.status && options.status !== 'all') params.set('filters[orderStatus][$eq]', options.status);
   if (options.parent && options.parent !== 'all') {
     if (resource === 'categories' && options.parent === 'root') params.set('categoryRoot', 'true');
-    else params.set(resource === 'products' ? 'categoryDocumentId' : 'parentDocumentId', options.parent);
+    else params.set(resource === 'products' || resource === 'blogs' ? 'categoryDocumentId' : 'parentDocumentId', options.parent);
   }
   if (resource === 'products') params.set('populate[categories][populate][0]', 'parent');
   if (resource === 'categories') params.set('populate[parent]', 'true');
+  if (resource === 'blogs') params.set('populate[category]', 'true');
   const response = await request<{ data: Entry[]; meta: { pagination: Pagination } }>(`/${resource}?${params}`);
   return { data: response.data, pagination: response.meta.pagination };
 }
@@ -110,7 +119,7 @@ export async function getEntries(resource: ResourceKey) {
   return result.data;
 }
 
-export async function uploadImages(files: File[], folder?: 'category' | 'product'): Promise<string[]> {
+export async function uploadImages(files: File[], folder?: 'category' | 'product' | 'blog' | 'setting'): Promise<string[]> {
   const body = new FormData();
   for (const file of files) body.append('files', file);
   const uploaded = await request<{ url: string }[]>(folder ? `/upload?mediaFolder=${folder}` : '/upload', { method: 'POST', body });
@@ -132,9 +141,21 @@ export async function updateEntry(resource: ResourceKey, entry: Entry, data: Rec
   const identifier = entry.documentId ?? entry.id;
   return request<{ data: Entry }>(`/${resource}/${encodeURIComponent(String(identifier))}`, { method: 'PUT', body: JSON.stringify({ data }) });
 }
+export async function duplicateProduct(entry: Entry, data: { title: string; slug: string }) {
+  const identifier = entry.documentId ?? entry.id;
+  return request<{ data: Entry }>(`/products/${encodeURIComponent(String(identifier))}/duplicate`, { method: 'POST', body: JSON.stringify({ data }) });
+}
 export async function deleteEntry(resource: ResourceKey, entry: Entry) {
   const identifier = entry.documentId ?? entry.id;
   await request(`/${resource}/${encodeURIComponent(String(identifier))}`, { method: 'DELETE' }, 'empty');
+}
+
+export type Settings = Record<string, unknown> & { documentId?: string };
+export async function getSettings() {
+  return (await request<{ data: Settings }>('/setting')).data;
+}
+export async function updateSettings(data: Record<string, unknown>) {
+  return (await request<{ data: Settings }>('/setting', { method: 'PUT', body: JSON.stringify({ data }) })).data;
 }
 
 export function getOverview() {

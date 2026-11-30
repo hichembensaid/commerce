@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { getEntries, type Entry } from '../api';
-import { Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronFirst, ChevronLast, Plus, Search, Trash2, X } from 'lucide-react';
 import { resources, type ResourceKey } from '../api';
 import OrdersTable from './OrdersTable';
 import Modal from './Modal';
 import ResourceTable from './ResourceTable';
 import EntryDetails from './EntryDetails';
 import EntryEditor from './EntryEditor';
+import DuplicateProductDialog from './DuplicateProductDialog';
 import { displayName } from './resourceUtils';
+import { messageOf } from '../utils';
 import { useResourceEntries } from '../hooks/useResourceEntries';
 import { useResourceMutation } from '../hooks/useResourceMutation';
 import { useResourceManagerState } from '../hooks/useResourceManagerState';
 import { useParentCategories } from '../hooks/useParentCategories';
-import { categoryParentId, recordString } from './resourceUtils';
+import { categoryParentId } from './resourceUtils';
 
 export default function ResourceManager({ resource }: { resource: ResourceKey }) {
   const [query, setQuery] = useState('');
@@ -20,6 +22,9 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
   const [parentFilter, setParentFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [hierarchyEntries, setHierarchyEntries] = useState<Entry[]>([]);
+  const [blogCategories, setBlogCategories] = useState<Entry[]>([]);
+  const [duplicating, setDuplicating] = useState<Entry | null>(null);
+  const [duplicateNotice, setDuplicateNotice] = useState('');
   const pageSize = 10;
   const { categories: parentCategories, error: parentCategoriesError } = useParentCategories(resource === 'categories', true);
   const { categories: allCategories, error: allCategoriesError } = useParentCategories(resource === 'products', true);
@@ -74,6 +79,14 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
   useEffect(() => setPage(1), [query, statusFilter, parentFilter, resource]);
 
   useEffect(() => {
+    if (resource !== 'blogs') {
+      setBlogCategories([]);
+      return;
+    }
+    getEntries('blog-categories').then(setBlogCategories).catch(() => setBlogCategories([]));
+  }, [resource]);
+
+  useEffect(() => {
     if (resource !== 'categories') {
       setHierarchyEntries([]);
       return;
@@ -100,7 +113,7 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
       </div>
       {error && <div className="notice-error" role="alert">{error}</div>}
       {actionError && !creating && !editing && !deleting && <div className="notice-error" role="alert">{actionError}</div>}
-      {notice && <div className="notice-success" role="status">{notice}</div>}
+      {(notice || duplicateNotice) && <div className="notice-success" role="status">{notice || duplicateNotice}</div>}
       <section className="panel resource-panel">
         <div className="resource-toolbar">
           <div className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Rechercher un(e) ${resources[resource].singular}`} aria-label="Rechercher" /></div>
@@ -131,7 +144,7 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
                     key={category.documentId ?? category.id}
                     value={String(category.documentId ?? category.id)}
                   >
-                    {recordString(category.nameFr) || category.name || 'Catégorie sans nom'}
+                    {category.name || 'Catégorie sans nom'}
                   </option>
                 ))}
             </select>
@@ -150,7 +163,17 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
                   key={category.documentId ?? category.id}
                   value={String(category.documentId ?? category.id)}
                 >
-                  {recordString(category.nameFr) || category.name || 'Catégorie sans nom'}
+                  {category.name || 'Catégorie sans nom'}
+                </option>
+              ))}
+            </select>
+          )}
+          {resource === 'blogs' && (
+            <select className="status-filter" value={parentFilter} onChange={(event) => setParentFilter(event.target.value)} aria-label="Filtrer par catégorie de blog">
+              <option value="all">Toutes les catégories</option>
+              {blogCategories.map((category) => (
+                <option key={category.documentId ?? category.id} value={String(category.documentId ?? category.id)}>
+                  {category.name || 'Catégorie sans nom'}
                 </option>
               ))}
             </select>
@@ -174,14 +197,17 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
             onView={setSelected}
             onEdit={setEditing}
             onDelete={setDeleting}
+            onDuplicate={setDuplicating}
           />
         )}
         {pagination && pagination.total > 0 && (
           <div className="pagination-controls" aria-label={`Pagination des ${resources[resource].label.toLocaleLowerCase('fr')}`}>
             <span>{(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, pagination.total)} sur {pagination.total}</span>
+            <button type="button" className="pagination-edge" onClick={() => setPage(1)} disabled={currentPage === 1} aria-label="Première page" title="Première page"><ChevronFirst size={15} /></button>
             <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={currentPage === 1}>Précédent</button>
             <span>Page {currentPage} / {pageCount}</span>
             <button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={currentPage === pageCount}>Suivant</button>
+            <button type="button" className="pagination-edge" onClick={() => setPage(pageCount)} disabled={currentPage === pageCount} aria-label="Dernière page" title="Dernière page"><ChevronLast size={15} /></button>
           </div>
         )}
       </section>
@@ -193,6 +219,18 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
           error={actionError}
           onClose={closeEditor}
           onSave={saveEntry}
+        />
+      )}
+      {duplicating && (
+        <DuplicateProductDialog
+          entry={duplicating}
+          onClose={() => setDuplicating(null)}
+          onDuplicated={async () => {
+            setDuplicating(null);
+            setDuplicateNotice('Produit dupliqué : la copie est inactive.');
+            window.setTimeout(() => setDuplicateNotice(''), 3500);
+            await refresh().catch((refreshError) => setError(messageOf(refreshError)));
+          }}
         />
       )}
       {selected && <EntryDetails entry={selected} resource={resource} onClose={() => setSelected(null)} />}
@@ -209,7 +247,7 @@ export default function ResourceManager({ resource }: { resource: ResourceKey })
           <div className="delete-icon"><Trash2 size={20} /></div>
           <h2 id="delete-title">Supprimer cet élément ?</h2>
           <p>« {displayName(deleting, resource)} » sera supprimé définitivement de la boutique.</p>
-          {resource !== 'orders' && <p>Ses photos seront également supprimées définitivement, même si elles sont utilisées ailleurs.</p>}
+          {resource !== 'orders' && resource !== 'pages' && <p>Ses photos seront également supprimées définitivement, même si elles sont utilisées ailleurs.</p>}
           {actionError && <div className="form-error" role="alert">{actionError}</div>}
           <div className="modal-actions">
             <button className="secondary-button" onClick={() => setDeleting(null)} disabled={saving}>Annuler</button>
