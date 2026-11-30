@@ -65,58 +65,6 @@
             <p class="small text-muted mb-0">Please review the seller's delivery and return terms before placing an order.</p>
           </div>
         </div>
-        <!-- Selection Panel-->
-        <div class="selection-panel bg-white mb-3 py-3">
-          <div class="container d-flex align-items-center justify-content-between">
-            <!-- Choose Color-->
-            <div class="choose-color-wrapper">
-              <p class="mb-1 font-weight-bold">Color</p>
-              <div class="choose-color-radio d-flex align-items-center">
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0">
-                  <input class="form-check-input blue" id="colorRadio1" type="radio" name="colorRadio" aria-label="Blue" data-option-label="Blue" checked>
-                  <label class="form-check-label" for="colorRadio1" aria-label="Blue"></label>
-                </div>
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0">
-                  <input class="form-check-input yellow" id="colorRadio2" type="radio" name="colorRadio" aria-label="Yellow" data-option-label="Yellow">
-                  <label class="form-check-label" for="colorRadio2" aria-label="Yellow"></label>
-                </div>
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0">
-                  <input class="form-check-input green" id="colorRadio3" type="radio" name="colorRadio" aria-label="Green" data-option-label="Green">
-                  <label class="form-check-label" for="colorRadio3" aria-label="Green"></label>
-                </div>
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0">
-                  <input class="form-check-input purple" id="colorRadio4" type="radio" name="colorRadio" aria-label="Purple" data-option-label="Purple">
-                  <label class="form-check-label" for="colorRadio4" aria-label="Purple"></label>
-                </div>
-              </div>
-            </div>
-            <!-- Choose Size-->
-            <div class="choose-size-wrapper text-end">
-              <p class="mb-1 font-weight-bold">Size</p>
-              <div class="choose-size-radio d-flex align-items-center">
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0 me-2">
-                  <input class="form-check-input" id="sizeRadio1" type="radio" name="sizeRadio" data-option-label="Size S">
-                  <label class="form-check-label" for="sizeRadio1">S</label>
-                </div>
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0 me-2">
-                  <input class="form-check-input" id="sizeRadio2" type="radio" name="sizeRadio" data-option-label="Size M" checked>
-                  <label class="form-check-label" for="sizeRadio2">M</label>
-                </div>
-                <!-- Single Radio Input-->
-                <div class="form-check mb-0 me-2">
-                  <input class="form-check-input" id="sizeRadio3" type="radio" name="sizeRadio" data-option-label="Size L">
-                  <label class="form-check-label" for="sizeRadio3">L</label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
         <!-- Add To Cart-->
         <div class="cart-form-wrapper bg-white mb-3 py-3">
           <div class="container">
@@ -148,15 +96,6 @@
             <p class="mb-0">This storefront is a demo. Product availability and purchases are not confirmed.</p>
           </div>
         </div>
-        <!-- Product Video -->
-        <div class="bg-img bg-overlay" style="background-image: url(assets/img/product/18.jpg)">
-          <div class="video-cta-content d-flex align-items-center justify-content-center">
-            <div class="video-text text-center">
-              <h4 class="mb-4">Summer Clothing</h4><a class="btn btn-warning rounded-circle" id="videoButton" href="https://www.youtube.com/watch?v=lFGvqvPh5jI"><i class="ti ti-player-play"></i></a>
-            </div>
-          </div>
-        </div>
-        <div class="pb-3"></div>
         <!-- Related Products Slides-->
         <div class="related-product-wrapper bg-white py-3 mb-3">
           <div class="container">

@@ -1,0 +1,371 @@
+/* ==========================================================================
+   Blog : liste et article
+   ========================================================================== */
+
+/* ---------- Blog ---------- */
+.post-bookmark-wrap {
+  position: relative;
+  z-index: 1;
+}
+.blog-card {
+  position: relative;
+  z-index: 1;
+  border: 0;
+}
+.blog-card .post-img {
+  position: relative;
+  z-index: 1;
+  border-radius: 0.5rem;
+}
+.blog-card .post-img img {
+  border-radius: 0.5rem;
+}
+.blog-card .post-img::after {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  content: "";
+  background-color: var(--color-heading);
+  opacity: 0.3;
+  z-index: 1;
+  border-radius: 0.5rem;
+}
+.blog-card .post-bookmark {
+  position: absolute;
+  z-index: 100;
+  color: var(--color-white);
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background-color: transparent;
+  -webkit-transition-duration: 250ms;
+          transition-duration: 250ms;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+}
+.blog-card .post-bookmark:hover {
+  background-color: var(--color-white);
+  color: var(--color-danger);
+}
+.blog-card .post-content {
+  position: absolute !important;
+  width: calc(100% - 1rem);
+  bottom: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background-color: var(--color-white);
+  padding: 0.75rem;
+  overflow: hidden;
+}
+.blog-card .post-content .bg-shapes .circle1 {
+  width: 1.875rem;
+  height: 1.875rem;
+  position: absolute;
+  border-radius: 50%;
+  top: -0.938rem;
+  right: -0.938rem;
+  background-color: transparent;
+  border: 0.063rem solid #f1f1f2;
+  z-index: -1;
+}
+.blog-card .post-content .bg-shapes .circle2 {
+  width: 3.125rem;
+  height: 3.125rem;
+  position: absolute;
+  border-radius: 50%;
+  top: -1.563rem;
+  right: -1.563rem;
+  background-color: transparent;
+  border: 0.063rem solid #f1f1f2;
+  z-index: -1;
+}
+.blog-card .post-content .bg-shapes .circle3 {
+  width: 70px;
+  height: 70px;
+  position: absolute;
+  border-radius: 50%;
+  top: -2.188rem;
+  right: -2.188rem;
+  background-color: transparent;
+  border: 0.063rem solid #f1f1f2;
+  z-index: -1;
+}
+.blog-card .post-content .bg-shapes .circle4 {
+  width: 90px;
+  height: 90px;
+  position: absolute;
+  border-radius: 50%;
+  top: -2.813rem;
+  right: -2.813rem;
+  background-color: transparent;
+  border: 0.063rem solid #f1f1f2;
+  z-index: -1;
+}
+.blog-card .post-content .post-catagory {
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  font-weight: 600;
+  color: var(--color-danger);
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+}
+.blog-card .post-content .post-title {
+  font-size: 1rem;
+  color: var(--color-heading);
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.blog-card .post-content .post-title:hover {
+  color: var(--color-primary);
+}
+.blog-card .post-content .post-meta a {
+  font-size: 0.75rem;
+  color: var(--color-text);
+}
+.blog-card .post-content .post-meta a:hover {
+  color: var(--color-warning);
+}
+.blog-card .post-content .post-meta a i {
+  margin-right: 0.25rem;
+}
+.blog-card .post-content .post-meta span {
+  font-size: 0.75rem;
+  color: var(--color-text);
+}
+.blog-card .post-content .post-meta span i {
+  margin-right: 0.25rem;
+}
+.blog-card.list-card .post-content {
+  width: calc(50% - 1rem);
+  bottom: 0.75rem;
+  left: 0.75rem;
+}
+.blog-card.list-card .post-bookmark {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+.blog-card.list-card .read-more-btn {
+  position: absolute;
+  min-width: 100px;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 99;
+}
+.blog-catagory-card a {
+  display: block;
+}
+.blog-catagory-card a i {
+  color: var(--color-white);
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+.blog-catagory-card a span {
+  -webkit-transition-duration: 500ms;
+          transition-duration: 500ms;
+  color: var(--color-text);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.blog-catagory-card a:hover span {
+  color: var(--color-warning);
+}
+.blog-details-post-thumbnail {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -2.5rem;
+}
+.blog-details-post-thumbnail .post-bookmark {
+  width: 2.188rem;
+  height: 2.188rem;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  text-align: center;
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  z-index: 100;
+  color: var(--color-danger);
+}
+.blog-details-post-thumbnail .post-bookmark i {
+  line-height: 2.188rem;
+}
+.blog-details-post-thumbnail .post-bookmark:hover {
+  background-color: var(--color-danger);
+  color: var(--color-white);
+}
+.product-title-meta-data {
+  position: relative;
+  z-index: 1;
+}
+.product-title-meta-data .post-catagory {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0 0.313rem;
+  color: var(--color-danger);
+  font-weight: 500;
+}
+.post-meta-data a {
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+.post-meta-data a img {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+.post-meta-data a span {
+  -webkit-transition-duration: 500ms;
+          transition-duration: 500ms;
+  padding: 0.188rem 0.5rem;
+  border: 0.063rem solid var(--color-warning);
+  border-radius: 0.5rem;
+  color: var(--color-heading);
+  background-color: var(--color-warning);
+}
+.post-meta-data span {
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+.post-meta-data span i {
+  margin-right: 0.25rem;
+}
+.post-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Mode sombre ---------- */
+[theme-color=dark] .blog-card .post-content {
+  background-color: var(--color-surface-dark-raised);
+}
+[theme-color=dark] .blog-card .post-content .post-title {
+  color: var(--color-white);
+}
+[theme-color=dark] .blog-card .post-content .post-title:hover {
+  color: var(--color-warning);
+}
+[theme-color=dark] .blog-card .post-content .post-meta a {
+  color: var(--color-text);
+}
+[theme-color=dark] .blog-card .post-content .post-meta a:hover {
+  color: var(--color-warning);
+}
+[theme-color=dark] .blog-card .post-content .bg-shapes .circle1,
+[theme-color=dark] .blog-card .post-content .bg-shapes .circle2,
+[theme-color=dark] .blog-card .post-content .bg-shapes .circle3,
+[theme-color=dark] .blog-card .post-content .bg-shapes .circle4 {
+  border-color: var(--color-white-10);
+}
+[theme-color=dark] .blog-catagory-card a i {
+  color: var(--color-white);
+}
+[theme-color=dark] .blog-catagory-card a span {
+  color: var(--color-text);
+}
+[theme-color=dark] .blog-catagory-card a span:hover {
+  color: var(--color-warning);
+}
+[theme-color=dark] .blog-details-post-thumbnail .post-bookmark {
+  background-color: var(--color-surface-dark);
+  color: var(--color-white);
+}
+[theme-color=dark] .blog-details-post-thumbnail .post-bookmark:hover {
+  background-color: var(--color-danger);
+  color: var(--color-white);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 992px) {
+  .page-blog-grid .blog-posts {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 1.5rem;
+  }
+
+  .page-blog-grid .blog-post-column {
+    width: 33.333333%;
+  }
+
+  .page-blog-grid .blog-card {
+    height: 100%;
+  }
+
+  .page-blog-grid .blog-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page-blog-grid .blog-card .post-img {
+    overflow: hidden;
+  }
+
+  .page-blog-grid .blog-card .post-img::after {
+    content: none;
+  }
+
+  .page-blog-grid .blog-card .post-img img {
+    display: block;
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+  }
+
+  .page-blog-grid .blog-card .post-content {
+    position: relative !important;
+    inset: auto;
+    width: 100%;
+    padding: 1.25rem;
+    flex: 1;
+  }
+
+  .page-blog-grid .blog-card .post-title {
+    display: block;
+    overflow: visible;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  .page-blog-details .page-content-wrapper {
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  .page-blog-details .blog-details-post-thumbnail {
+    height: 420px;
+    border-radius: 0.75rem;
+  }
+
+  .page-blog-details .product-title-meta-data .container {
+    max-width: 800px;
+  }
+
+  .page-blog-details .post-title {
+    font-size: 1.75rem;
+    line-height: 1.35;
+  }
+
+  .page-blog-details .post-content p,
+  .page-information .about-content-wrap p,
+  .page-privacy-policy .privacy-policy-wrapper p {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+}

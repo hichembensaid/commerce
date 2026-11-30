@@ -14,7 +14,19 @@
     <link rel="stylesheet" href="assets/css/magnific-popup.css">
     <link rel="stylesheet" href="assets/css/nice-select.css">
 
-    <link rel="stylesheet" href="assets/css/themes/suha/style.css">
-    <link rel="stylesheet" href="assets/css/themes/lart/lart.css?v=<?= filemtime(__DIR__ . '/../../assets/css/themes/lart/lart.css') ?>">
+    <?php
+    // Ordre important : le thème de base (suha) d'abord, puis la couche de personnalisation (lart).
+    // Dans chaque thème, un fichier par page ou fonctionnalité ; mode sombre et responsive sont rangés avec leur page.
+    $cssThemes = [
+        'suha' => ['base', 'layout', 'home', 'catalog', 'product', 'cart', 'checkout', 'blog', 'contact', 'info', 'legal', 'showcase', 'modes', 'footer', 'rtl'],
+        'lart' => ['tokens', 'base', 'header', 'home', 'product-cards', 'home-sections', 'footer', 'motion'],
+    ];
+    foreach ($cssThemes as $cssTheme => $cssFiles) {
+        foreach ($cssFiles as $cssFile) {
+            $cssHref = "assets/css/themes/$cssTheme/$cssFile.css";
+            echo '<link rel="stylesheet" href="' . $cssHref . '?v=' . filemtime(__DIR__ . '/../../' . $cssHref) . '">' . "\n    ";
+        }
+    }
+    ?>
 
     <link rel="manifest" href="manifest.json">

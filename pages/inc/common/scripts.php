@@ -13,8 +13,8 @@
 <?php if ($scripts['network']): ?>
 <script src="assets/js/no-internet.js"></script>
 <?php endif; ?>
-<script src="assets/js/active.js"></script>
-<script src="assets/js/commerce.js"></script>
-<script src="assets/js/scroll-top.js"></script>
-<script src="assets/js/catalog.js"></script>
+<script src="assets/js/active.js?v=<?= filemtime(__DIR__ . '/../../assets/js/active.js') ?>"></script>
+<script src="assets/js/commerce.js?v=<?= filemtime(__DIR__ . '/../../assets/js/commerce.js') ?>"></script>
+<script src="assets/js/scroll-top.js?v=<?= filemtime(__DIR__ . '/../../assets/js/scroll-top.js') ?>"></script>
+<script src="assets/js/catalog.js?v=<?= filemtime(__DIR__ . '/../../assets/js/catalog.js') ?>"></script>
 <script src="assets/js/pwa.js?v=<?= filemtime(__DIR__ . '/../../assets/js/pwa.js') ?>"></script>

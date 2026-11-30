@@ -5,13 +5,16 @@
 
     // Tri : recharge la page avec ?sort=… et revient à la page 1.
     document.querySelectorAll('[data-catalog-sort]').forEach(function (select) {
-        select.addEventListener('change', function () {
+        function applySort() {
             var url = new URL(window.location.href);
             if (select.value) url.searchParams.set('sort', select.value);
             else url.searchParams.delete('sort');
             url.searchParams.delete('page');
             window.location.href = url.toString();
-        });
+        }
+        // nice-select déclenche « change » via jQuery : un écouteur natif ne le reçoit pas.
+        if (window.jQuery) window.jQuery(select).on('change', applySort);
+        else select.addEventListener('change', applySort);
     });
 
     var form = document.querySelector('[data-catalog-filters]');
