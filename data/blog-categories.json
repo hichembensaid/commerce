@@ -1,0 +1,46 @@
+[
+  {
+    "id": "blog-conseils-mode",
+    "slug": "conseils-mode",
+    "name": "Conseils mode",
+    "description": "Astuces pour composer vos tenues au quotidien.",
+    "image": "/uploads/blog/blog-category-conseils-mode.jpg",
+    "sortOrder": 1,
+    "isActive": true,
+    "metaTitle": "Conseils mode - Blog MaBoutique",
+    "metaDescription": "Astuces pour composer vos tenues au quotidien."
+  },
+  {
+    "id": "blog-tendances",
+    "slug": "tendances",
+    "name": "Tendances",
+    "description": "Les styles et couleurs de la saison.",
+    "image": "/uploads/blog/blog-category-tendances.jpg",
+    "sortOrder": 2,
+    "isActive": true,
+    "metaTitle": "Tendances - Blog MaBoutique",
+    "metaDescription": "Les styles et couleurs de la saison."
+  },
+  {
+    "id": "blog-entretien",
+    "slug": "entretien",
+    "name": "Entretien",
+    "description": "Prolongez la durée de vie de vos articles.",
+    "image": "/uploads/blog/blog-category-entretien.jpg",
+    "sortOrder": 3,
+    "isActive": true,
+    "metaTitle": "Entretien - Blog MaBoutique",
+    "metaDescription": "Prolongez la durée de vie de vos articles."
+  },
+  {
+    "id": "blog-nouveautes",
+    "slug": "nouveautes",
+    "name": "Nouveautés",
+    "description": "Les dernières arrivées en boutique.",
+    "image": "/uploads/blog/blog-category-nouveautes.jpg",
+    "sortOrder": 4,
+    "isActive": true,
+    "metaTitle": "Nouveautés - Blog MaBoutique",
+    "metaDescription": "Les dernières arrivées en boutique."
+  }
+]

@@ -2,10 +2,8 @@
   {
     "id": "accessories",
     "slug": "accessories",
-    "name": "Accessories",
-    "nameFr": "Accessoires",
-    "description": "Various fashion accessories",
-    "descriptionFr": "Divers accessoires de mode",
+    "name": "Accessoires",
+    "description": "Divers accessoires de mode",
     "parentId": null,
     "image": null,
     "icon": "ti-id-badge",
@@ -17,10 +15,8 @@
   {
     "id": "accessories-sunglasses",
     "slug": "accessories-sunglasses",
-    "name": "Sunglasses",
-    "nameFr": "Lunettes de soleil",
-    "description": "Sunglasses and eyewear",
-    "descriptionFr": "Lunettes de soleil et articles de vue",
+    "name": "Lunettes de soleil",
+    "description": "Lunettes de soleil et articles de vue",
     "parentId": "accessories",
     "sortOrder": 1,
     "isActive": true
@@ -28,10 +24,8 @@
   {
     "id": "accessories-hats",
     "slug": "accessories-hats",
-    "name": "Hats & Caps",
-    "nameFr": "Chapeaux et casquettes",
-    "description": "Hats, caps and headwear",
-    "descriptionFr": "Chapeaux, casquettes et articles de tête",
+    "name": "Chapeaux et casquettes",
+    "description": "Chapeaux, casquettes et articles de tête",
     "parentId": "accessories",
     "sortOrder": 2,
     "isActive": true
@@ -39,10 +33,8 @@
   {
     "id": "accessories-jewelry",
     "slug": "accessories-jewelry",
-    "name": "Jewelry",
-    "nameFr": "Bijoux",
-    "description": "Jewelry and watches",
-    "descriptionFr": "Bijoux et montres",
+    "name": "Bijoux",
+    "description": "Bijoux et montres",
     "parentId": "accessories",
     "sortOrder": 3,
     "isActive": true
@@ -50,10 +42,8 @@
   {
     "id": "bags",
     "slug": "bags",
-    "name": "Bags",
-    "nameFr": "Sacs",
-    "description": "Bags and luggage",
-    "descriptionFr": "Sacs et bagages",
+    "name": "Sacs",
+    "description": "Sacs et bagages",
     "parentId": null,
     "image": "/img/category/bags.jpg",
     "icon": "ti-bag",
@@ -65,10 +55,8 @@
   {
     "id": "bags-travel",
     "slug": "bags-travel",
-    "name": "Travel Bags",
-    "nameFr": "Sacs de voyage",
-    "description": "Travel bags and suitcases",
-    "descriptionFr": "Sacs de voyage et valises",
+    "name": "Sacs de voyage",
+    "description": "Sacs de voyage et valises",
     "parentId": "bags",
     "sortOrder": 1,
     "isActive": true
@@ -76,10 +64,8 @@
   {
     "id": "bags-backpacks",
     "slug": "bags-backpacks",
-    "name": "Backpacks",
-    "nameFr": "Sacs à dos",
-    "description": "Backpacks and school bags",
-    "descriptionFr": "Sacs à dos et sacs scolaires",
+    "name": "Sacs à dos",
+    "description": "Sacs à dos et sacs scolaires",
     "parentId": "bags",
     "sortOrder": 2,
     "isActive": true
@@ -87,10 +73,8 @@
   {
     "id": "bags-handbags",
     "slug": "bags-handbags",
-    "name": "Handbags",
-    "nameFr": "Sacs à main",
-    "description": "Handbags and purses",
-    "descriptionFr": "Sacs à main et pochettes",
+    "name": "Sacs à main",
+    "description": "Sacs à main et pochettes",
     "parentId": "bags",
     "sortOrder": 3,
     "isActive": true
@@ -98,10 +82,8 @@
   {
     "id": "clothing",
     "slug": "clothing",
-    "name": "Clothing",
-    "nameFr": "Vêtements",
-    "description": "Clothing and apparel",
-    "descriptionFr": "Vêtements et habillement",
+    "name": "Vêtements",
+    "description": "Vêtements et habillement",
     "parentId": null,
     "image": "/img/category/clothing.jpg",
     "icon": "ti-shopping-cart",
@@ -113,10 +95,8 @@
   {
     "id": "clothing-men",
     "slug": "clothing-men",
-    "name": "Men's Clothing",
-    "nameFr": "Vêtements Hommes",
-    "description": "Men's fashion and apparel",
-    "descriptionFr": "Mode et habillement pour hommes",
+    "name": "Vêtements Hommes",
+    "description": "Mode et habillement pour hommes",
     "parentId": "clothing",
     "sortOrder": 1,
     "isActive": true
@@ -124,10 +104,8 @@
   {
     "id": "clothing-men-shirts",
     "slug": "clothing-men-shirts",
-    "name": "Men's Shirts",
-    "nameFr": "Chemises Hommes",
-    "description": "Men's shirts and polo shirts",
-    "descriptionFr": "Chemises et polos pour hommes",
+    "name": "Chemises Hommes",
+    "description": "Chemises et polos pour hommes",
     "parentId": "clothing-men",
     "sortOrder": 1,
     "isActive": true
@@ -135,10 +113,8 @@
   {
     "id": "clothing-men-t-shirts",
     "slug": "clothing-men-t-shirts",
-    "name": "Men's T-Shirts",
-    "nameFr": "T-Shirts Hommes",
-    "description": "Men's t-shirts and tank tops",
-    "descriptionFr": "T-shirts et débardeurs pour hommes",
+    "name": "T-Shirts Hommes",
+    "description": "T-shirts et débardeurs pour hommes",
     "parentId": "clothing-men",
     "sortOrder": 2,
     "isActive": true
@@ -146,10 +122,8 @@
   {
     "id": "clothing-men-pants",
     "slug": "clothing-men-pants",
-    "name": "Men's Pants",
-    "nameFr": "Pantalons Hommes",
-    "description": "Men's pants and trousers",
-    "descriptionFr": "Pantalons et jeans pour hommes",
+    "name": "Pantalons Hommes",
+    "description": "Pantalons et jeans pour hommes",
     "parentId": "clothing-men",
     "sortOrder": 3,
     "isActive": true
@@ -157,10 +131,8 @@
   {
     "id": "clothing-women",
     "slug": "clothing-women",
-    "name": "Women's Clothing",
-    "nameFr": "Vêtements Femmes",
-    "description": "Women's fashion and apparel",
-    "descriptionFr": "Mode et habillement pour femmes",
+    "name": "Vêtements Femmes",
+    "description": "Mode et habillement pour femmes",
     "parentId": "clothing",
     "sortOrder": 2,
     "isActive": true
@@ -168,10 +140,8 @@
   {
     "id": "clothing-women-dresses",
     "slug": "clothing-women-dresses",
-    "name": "Dresses",
-    "nameFr": "Robes",
-    "description": "Women's dresses and gowns",
-    "descriptionFr": "Robes et tenues pour femmes",
+    "name": "Robes",
+    "description": "Robes et tenues pour femmes",
     "parentId": "clothing-women",
     "sortOrder": 1,
     "isActive": true
@@ -179,10 +149,8 @@
   {
     "id": "clothing-women-tops",
     "slug": "clothing-women-tops",
-    "name": "Tops & Blouses",
-    "nameFr": "Hauts et chemisiers",
-    "description": "Women's tops and blouses",
-    "descriptionFr": "Hauts et chemisiers pour femmes",
+    "name": "Hauts et chemisiers",
+    "description": "Hauts et chemisiers pour femmes",
     "parentId": "clothing-women",
     "sortOrder": 2,
     "isActive": true
@@ -190,10 +158,8 @@
   {
     "id": "clothing-kids",
     "slug": "clothing-kids",
-    "name": "Kids' Clothing",
-    "nameFr": "Vêtements Enfants",
-    "description": "Children's clothing and apparel",
-    "descriptionFr": "Vêtements et habillement pour enfants",
+    "name": "Vêtements Enfants",
+    "description": "Vêtements et habillement pour enfants",
     "parentId": "clothing",
     "sortOrder": 3,
     "isActive": true
@@ -201,10 +167,8 @@
   {
     "id": "cosmetics",
     "slug": "cosmetics",
-    "name": "Cosmetics",
-    "nameFr": "Cosmétiques",
-    "description": "Beauty and cosmetics products",
-    "descriptionFr": "Produits de beauté et cosmétiques",
+    "name": "Cosmétiques",
+    "description": "Produits de beauté et cosmétiques",
     "parentId": null,
     "image": "/img/category/cosmetics.jpg",
     "icon": "ti-face-smile",
@@ -216,10 +180,8 @@
   {
     "id": "cosmetics-skincare",
     "slug": "cosmetics-skincare",
-    "name": "Skincare",
-    "nameFr": "Soins de la peau",
-    "description": "Skincare and beauty products",
-    "descriptionFr": "Produits de soins et de beauté",
+    "name": "Soins de la peau",
+    "description": "Produits de soins et de beauté",
     "parentId": "cosmetics",
     "sortOrder": 1,
     "isActive": true
@@ -227,10 +189,8 @@
   {
     "id": "cosmetics-makeup",
     "slug": "cosmetics-makeup",
-    "name": "Makeup",
-    "nameFr": "Maquillage",
-    "description": "Makeup and beauty products",
-    "descriptionFr": "Produits de maquillage",
+    "name": "Maquillage",
+    "description": "Produits de maquillage",
     "parentId": "cosmetics",
     "sortOrder": 2,
     "isActive": true
@@ -238,10 +198,8 @@
   {
     "id": "decoration",
     "slug": "decoration",
-    "name": "Decoration",
-    "nameFr": "Décoration",
-    "description": "Home decoration items",
-    "descriptionFr": "Articles de décoration intérieure",
+    "name": "Décoration",
+    "description": "Articles de décoration intérieure",
     "parentId": null,
     "image": "/img/category/decoration.jpg",
     "icon": "ti-home",
@@ -253,10 +211,8 @@
   {
     "id": "decoration-vases",
     "slug": "decoration-vases",
-    "name": "Vases & Pots",
-    "nameFr": "Vases et pots",
-    "description": "Vases, pots and ceramic items",
-    "descriptionFr": "Vases, pots et articles en céramique",
+    "name": "Vases et pots",
+    "description": "Vases, pots et articles en céramique",
     "parentId": "decoration",
     "sortOrder": 1,
     "isActive": true
@@ -264,10 +220,8 @@
   {
     "id": "decoration-frames",
     "slug": "decoration-frames",
-    "name": "Frames & Mirrors",
-    "nameFr": "Cadres et miroirs",
-    "description": "Photo frames and wall mirrors",
-    "descriptionFr": "Cadres photo et miroirs muraux",
+    "name": "Cadres et miroirs",
+    "description": "Cadres photo et miroirs muraux",
     "parentId": "decoration",
     "sortOrder": 2,
     "isActive": true
@@ -275,10 +229,8 @@
   {
     "id": "furniture",
     "slug": "furniture",
-    "name": "Furniture",
-    "nameFr": "Meubles",
-    "description": "Furniture for home and office",
-    "descriptionFr": "Meubles pour la maison et le bureau",
+    "name": "Meubles",
+    "description": "Meubles pour la maison et le bureau",
     "parentId": null,
     "image": "/img/category/furniture.jpg",
     "icon": "ti-sofa",
@@ -290,10 +242,8 @@
   {
     "id": "furniture-living",
     "slug": "furniture-living",
-    "name": "Living Room",
-    "nameFr": "Salon",
-    "description": "Living room furniture",
-    "descriptionFr": "Meubles de salon",
+    "name": "Salon",
+    "description": "Meubles de salon",
     "parentId": "furniture",
     "sortOrder": 1,
     "isActive": true
@@ -301,10 +251,8 @@
   {
     "id": "furniture-living-sofas",
     "slug": "furniture-living-sofas",
-    "name": "Sofas & Couches",
-    "nameFr": "Canapés",
-    "description": "Sofas and couches",
-    "descriptionFr": "Canapés et divans",
+    "name": "Canapés",
+    "description": "Canapés et divans",
     "parentId": "furniture-living",
     "sortOrder": 1,
     "isActive": true
@@ -312,10 +260,8 @@
   {
     "id": "furniture-living-chairs",
     "slug": "furniture-living-chairs",
-    "name": "Chairs",
-    "nameFr": "Chaises",
-    "description": "Living room chairs",
-    "descriptionFr": "Chaises de salon",
+    "name": "Chaises",
+    "description": "Chaises de salon",
     "parentId": "furniture-living",
     "sortOrder": 2,
     "isActive": true
@@ -323,10 +269,8 @@
   {
     "id": "furniture-dining",
     "slug": "furniture-dining",
-    "name": "Dining Room",
-    "nameFr": "Salle à manger",
-    "description": "Dining room furniture",
-    "descriptionFr": "Meubles de salle à manger",
+    "name": "Salle à manger",
+    "description": "Meubles de salle à manger",
     "parentId": "furniture",
     "sortOrder": 2,
     "isActive": true
@@ -334,10 +278,8 @@
   {
     "id": "furniture-office",
     "slug": "furniture-office",
-    "name": "Office",
-    "nameFr": "Bureau",
-    "description": "Office furniture",
-    "descriptionFr": "Meubles de bureau",
+    "name": "Bureau",
+    "description": "Meubles de bureau",
     "parentId": "furniture",
     "sortOrder": 3,
     "isActive": true
@@ -345,10 +287,8 @@
   {
     "id": "furniture-outdoor",
     "slug": "furniture-outdoor",
-    "name": "Outdoor",
-    "nameFr": "Extérieur",
-    "description": "Outdoor furniture",
-    "descriptionFr": "Meubles d'extérieur",
+    "name": "Extérieur",
+    "description": "Meubles d'extérieur",
     "parentId": "furniture",
     "sortOrder": 4,
     "isActive": true
@@ -356,10 +296,8 @@
   {
     "id": "groceries",
     "slug": "groceries",
-    "name": "Groceries",
-    "nameFr": "Épicerie",
-    "description": "Food and grocery products",
-    "descriptionFr": "Produits alimentaires et d'épicerie",
+    "name": "Épicerie",
+    "description": "Produits alimentaires et d'épicerie",
     "parentId": null,
     "image": "/img/category/groceries.jpg",
     "icon": "ti-shopping-cart-full",
@@ -371,10 +309,8 @@
   {
     "id": "groceries-beverages",
     "slug": "groceries-beverages",
-    "name": "Beverages",
-    "nameFr": "Boissons",
-    "description": "Drinks and beverages",
-    "descriptionFr": "Boissons et liquides",
+    "name": "Boissons",
+    "description": "Boissons et liquides",
     "parentId": "groceries",
     "sortOrder": 1,
     "isActive": true
@@ -382,10 +318,8 @@
   {
     "id": "groceries-coffee",
     "slug": "groceries-coffee",
-    "name": "Coffee & Tea",
-    "nameFr": "Café et thé",
-    "description": "Coffee, tea and hot beverages",
-    "descriptionFr": "Café, thé et boissons chaudes",
+    "name": "Café et thé",
+    "description": "Café, thé et boissons chaudes",
     "parentId": "groceries-beverages",
     "sortOrder": 1,
     "isActive": true
@@ -394,9 +328,7 @@
     "id": "groceries-snacks",
     "slug": "groceries-snacks",
     "name": "Snacks",
-    "nameFr": "Snacks",
-    "description": "Snacks and treats",
-    "descriptionFr": "Snacks et gourmandises",
+    "description": "Snacks et gourmandises",
     "parentId": "groceries",
     "sortOrder": 2,
     "isActive": true
@@ -404,10 +336,8 @@
   {
     "id": "kitchen",
     "slug": "kitchen",
-    "name": "Kitchen",
-    "nameFr": "Cuisine",
-    "description": "Kitchen appliances and utensils",
-    "descriptionFr": "Appareils et ustensiles de cuisine",
+    "name": "Cuisine",
+    "description": "Appareils et ustensiles de cuisine",
     "parentId": null,
     "image": "/img/category/kitchen.jpg",
     "icon": "ti-cut",
@@ -419,10 +349,8 @@
   {
     "id": "kitchen-appliances",
     "slug": "kitchen-appliances",
-    "name": "Appliances",
-    "nameFr": "Appareils",
-    "description": "Kitchen appliances",
-    "descriptionFr": "Appareils de cuisine",
+    "name": "Appareils",
+    "description": "Appareils de cuisine",
     "parentId": "kitchen",
     "sortOrder": 1,
     "isActive": true
@@ -430,10 +358,8 @@
   {
     "id": "kitchen-cookware",
     "slug": "kitchen-cookware",
-    "name": "Cookware",
-    "nameFr": "Ustensiles",
-    "description": "Pots, pans and cooking utensils",
-    "descriptionFr": "Casserole, poêles et ustensiles",
+    "name": "Ustensiles",
+    "description": "Casserole, poêles et ustensiles",
     "parentId": "kitchen",
     "sortOrder": 2,
     "isActive": true
@@ -441,10 +367,8 @@
   {
     "id": "lighting",
     "slug": "lighting",
-    "name": "Lighting",
-    "nameFr": "Éclairage",
-    "description": "Lighting fixtures and lamps",
-    "descriptionFr": "Luminaires et lampes",
+    "name": "Éclairage",
+    "description": "Luminaires et lampes",
     "parentId": null,
     "image": "/img/category/lighting.jpg",
     "icon": "ti-lightbulb",
@@ -456,10 +380,8 @@
   {
     "id": "lighting-indoor",
     "slug": "lighting-indoor",
-    "name": "Indoor Lighting",
-    "nameFr": "Éclairage intérieur",
-    "description": "Indoor lighting fixtures",
-    "descriptionFr": "Luminaires d'intérieur",
+    "name": "Éclairage intérieur",
+    "description": "Luminaires d'intérieur",
     "parentId": "lighting",
     "sortOrder": 1,
     "isActive": true
@@ -467,10 +389,8 @@
   {
     "id": "lighting-indoor-table",
     "slug": "lighting-indoor-table",
-    "name": "Table Lamps",
-    "nameFr": "Lampes de table",
-    "description": "Table lamps and desk lamps",
-    "descriptionFr": "Lampes de table et lampadaires",
+    "name": "Lampes de table",
+    "description": "Lampes de table et lampadaires",
     "parentId": "lighting-indoor",
     "sortOrder": 1,
     "isActive": true
@@ -478,10 +398,8 @@
   {
     "id": "lighting-indoor-ceiling",
     "slug": "lighting-indoor-ceiling",
-    "name": "Ceiling Lights",
-    "nameFr": "Luminaires plafond",
-    "description": "Ceiling lights and chandeliers",
-    "descriptionFr": "Plafonniers et lustres",
+    "name": "Luminaires plafond",
+    "description": "Plafonniers et lustres",
     "parentId": "lighting-indoor",
     "sortOrder": 2,
     "isActive": true
@@ -489,10 +407,8 @@
   {
     "id": "lighting-outdoor",
     "slug": "lighting-outdoor",
-    "name": "Outdoor Lighting",
-    "nameFr": "Éclairage extérieur",
-    "description": "Outdoor lighting fixtures",
-    "descriptionFr": "Luminaires d'extérieur",
+    "name": "Éclairage extérieur",
+    "description": "Luminaires d'extérieur",
     "parentId": "lighting",
     "sortOrder": 2,
     "isActive": true
@@ -500,10 +416,8 @@
   {
     "id": "pet-food",
     "slug": "pet-food",
-    "name": "Pet Food",
-    "nameFr": "Nourriture pour animaux",
-    "description": "Pet food and supplies",
-    "descriptionFr": "Nourriture et fournitures pour animaux",
+    "name": "Nourriture pour animaux",
+    "description": "Nourriture et fournitures pour animaux",
     "parentId": null,
     "image": "/img/category/pet-food.jpg",
     "icon": "ti-heart",
@@ -515,10 +429,8 @@
   {
     "id": "pet-food-dog",
     "slug": "pet-food-dog",
-    "name": "Dog Food",
-    "nameFr": "Nourriture chiens",
-    "description": "Dog food and treats",
-    "descriptionFr": "Nourriture et gâteries pour chiens",
+    "name": "Nourriture chiens",
+    "description": "Nourriture et gâteries pour chiens",
     "parentId": "pet-food",
     "sortOrder": 1,
     "isActive": true
@@ -526,10 +438,8 @@
   {
     "id": "pet-food-cat",
     "slug": "pet-food-cat",
-    "name": "Cat Food",
-    "nameFr": "Nourriture chats",
-    "description": "Cat food and treats",
-    "descriptionFr": "Nourriture et gâteries pour chats",
+    "name": "Nourriture chats",
+    "description": "Nourriture et gâteries pour chats",
     "parentId": "pet-food",
     "sortOrder": 2,
     "isActive": true
@@ -537,10 +447,8 @@
   {
     "id": "shoes",
     "slug": "shoes",
-    "name": "Shoes",
-    "nameFr": "Chaussures",
-    "description": "Footwear and shoes",
-    "descriptionFr": "Chaussures et articles footwear",
+    "name": "Chaussures",
+    "description": "Chaussures et articles footwear",
     "parentId": null,
     "image": "/img/category/shoes.jpg",
     "icon": "ti-user",
@@ -553,9 +461,7 @@
     "id": "shoes-sneakers",
     "slug": "shoes-sneakers",
     "name": "Sneakers",
-    "nameFr": "Sneakers",
-    "description": "Sneakers and athletic shoes",
-    "descriptionFr": "Sneakers et chaussures de sport",
+    "description": "Sneakers et chaussures de sport",
     "parentId": "shoes",
     "sortOrder": 1,
     "isActive": true
@@ -563,10 +469,8 @@
   {
     "id": "shoes-boots",
     "slug": "shoes-boots",
-    "name": "Boots",
-    "nameFr": "Bottes",
-    "description": "Boots and booties",
-    "descriptionFr": "Bottes et bottines",
+    "name": "Bottes",
+    "description": "Bottes et bottines",
     "parentId": "shoes",
     "sortOrder": 2,
     "isActive": true
@@ -574,10 +478,8 @@
   {
     "id": "shoes-sandals",
     "slug": "shoes-sandals",
-    "name": "Sandals",
-    "nameFr": "Sandales",
-    "description": "Sandals and flip flops",
-    "descriptionFr": "Sandales et tongs",
+    "name": "Sandales",
+    "description": "Sandales et tongs",
     "parentId": "shoes",
     "sortOrder": 3,
     "isActive": true
@@ -585,10 +487,8 @@
   {
     "id": "sports-equipment",
     "slug": "sports-equipment",
-    "name": "Sports Equipment",
-    "nameFr": "Équipement sportif",
-    "description": "Sports equipment and gear",
-    "descriptionFr": "Équipement et matériel sportif",
+    "name": "Équipement sportif",
+    "description": "Équipement et matériel sportif",
     "parentId": null,
     "image": "/img/category/sports.jpg",
     "icon": "ti-medall",
@@ -600,10 +500,8 @@
   {
     "id": "sports-ball",
     "slug": "sports-ball",
-    "name": "Ball Sports",
-    "nameFr": "Sports de balle",
-    "description": "Balls and ball sports equipment",
-    "descriptionFr": "Ballons et équipements de sports de balle",
+    "name": "Sports de balle",
+    "description": "Ballons et équipements de sports de balle",
     "parentId": "sports-equipment",
     "sortOrder": 1,
     "isActive": true
@@ -611,10 +509,8 @@
   {
     "id": "sports-skate",
     "slug": "sports-skate",
-    "name": "Skateboarding",
-    "nameFr": "Skateboard",
-    "description": "Skateboards and skate gear",
-    "descriptionFr": "Planches de skate et équipements",
+    "name": "Skateboard",
+    "description": "Planches de skate et équipements",
     "parentId": "sports-equipment",
     "sortOrder": 2,
     "isActive": true
@@ -623,9 +519,7 @@
     "id": "sports-fitness",
     "slug": "sports-fitness",
     "name": "Fitness",
-    "nameFr": "Fitness",
-    "description": "Fitness and gym equipment",
-    "descriptionFr": "Équipement de fitness et salle de sport",
+    "description": "Équipement de fitness et salle de sport",
     "parentId": "sports-equipment",
     "sortOrder": 3,
     "isActive": true

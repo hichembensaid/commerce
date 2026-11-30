@@ -48,15 +48,9 @@
           "minLength": 1,
           "maxLength": 100
         },
-        "nameFr": {
-          "type": "string"
-        },
         "description": {
           "type": "string",
           "maxLength": 500
-        },
-        "descriptionFr": {
-          "type": "string"
         },
         "parentId": {
           "type": ["string", "null"]
