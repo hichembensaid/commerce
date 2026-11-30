@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CircleHelp,
   DoorOpen,
-  Leaf,
   Menu,
 } from 'lucide-react';
 import {
@@ -31,17 +30,27 @@ function App() {
       .finally(() => setAuthReady(true));
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMenuOpen]);
+
   async function signOut() {
     await logout();
     setUser(null);
     navigate('/');
   }
 
-  if (!authReady) return <div className="boot-screen">Ouverture de l’atelier…</div>;
+  if (!authReady) return <div className="boot-screen">Ouverture de HbsPanel…</div>;
   if (!user) return <Login onLogin={setUser} />;
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Aller au contenu</a>
       {mobileMenuOpen && (
         <button
           className="mobile-backdrop"
@@ -51,8 +60,8 @@ function App() {
       )}
       <aside id="main-sidebar" className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`} aria-label="Menu principal">
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); navigate('/'); setMobileMenuOpen(false); }}>
-          <span className="brand-mark"><Leaf size={21} strokeWidth={1.8} /></span>
-          <span><strong>atelier</strong><small>Maison & mobilier</small></span>
+          <span className="brand-mark" aria-hidden="true">H</span>
+          <span><strong>Hbs<span className="brand-accent">Panel</span></strong><small>Console d’administration</small></span>
         </a>
         <div className="nav-caption">Espace boutique</div>
         <nav className="side-nav" aria-label="Navigation principale">
@@ -94,15 +103,15 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main id="main-content" className="main-area" tabIndex={-1}>
         <header className="topbar">
           <button className="icon-button mobile-menu-button" onClick={() => setMobileMenuOpen(true)} aria-label="Ouvrir le menu" aria-expanded={mobileMenuOpen} aria-controls="main-sidebar">
             <Menu size={20} />
           </button>
-          <div className="crumb"><span>Atelier</span><span className="crumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
+          <div className="crumb"><span>HbsPanel</span><span className="crumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
           <div className="topbar-right">
             <span className="connection"><i /> API connectée</span>
-            <button className="user-chip" onClick={signOut} title="Se déconnecter">
+            <button className="user-chip"             onClick={signOut} title="Se déconnecter" aria-label="Se déconnecter">
               <span className="avatar avatar-small">{user.username.slice(0, 1).toUpperCase()}</span>
               <ChevronDown size={15} />
             </button>

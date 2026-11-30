@@ -24,7 +24,7 @@ export default function Overview({ onNavigate }: { onNavigate: (view: ViewKey) =
       <div className="page-heading">
         <div>
           <p className="eyebrow">Votre boutique, en un regard</p>
-          <h1>Bonjour, bienvenue à l’atelier.</h1>
+          <h1>Bonjour, bienvenue sur HbsPanel.</h1>
           <p className="page-subtitle">Voici ce qui se passe dans votre maison aujourd’hui.</p>
         </div>
         <span className="date-stamp">{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date())}</span>
