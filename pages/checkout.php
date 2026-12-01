@@ -61,7 +61,7 @@
                 <span class="contact-side-kicker">Votre panier</span>
                 <h2 id="orderSummaryTitle">Récapitulatif</h2>
                 <ul class="checkout-lines ps-0" data-checkout-items></ul>
-                <p class="cart-empty-message text-center py-3 mb-0" data-checkout-empty hidden>Votre panier est vide. <a href="shop-grid.php">Parcourir la boutique</a>.</p>
+                <p class="cart-empty-message text-center py-3 mb-0" data-checkout-empty hidden>Votre panier est vide. <a href="catagory.php">Parcourir la boutique</a>.</p>
                 <div class="checkout-totals">
                   <div class="d-flex justify-content-between"><span>Sous-total</span><strong data-cart-subtotal>0,00 DT</strong></div>
                   <div class="d-flex justify-content-between"><span>Livraison</span><span>Confirmée lors de l'appel</span></div>

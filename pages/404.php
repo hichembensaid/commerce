@@ -30,7 +30,7 @@
           <p>Le lien est peut-être incorrect, ou la page a été déplacée. Retrouvez nos meubles depuis la boutique.</p>
           <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
             <a class="btn btn-primary" href="index.php"><i class="ti ti-home" aria-hidden="true"></i>Retour à l'accueil</a>
-            <a class="btn btn-outline-primary" href="shop-grid.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Voir la boutique</a>
+            <a class="btn btn-outline-primary" href="catagory.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Voir la boutique</a>
             <a class="btn btn-outline-primary" href="contact.php"><i class="ti ti-phone" aria-hidden="true"></i>Nous contacter</a>
           </div>
         </div>

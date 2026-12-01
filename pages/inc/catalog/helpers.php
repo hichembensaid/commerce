@@ -120,6 +120,6 @@ function catalog_url(array $changes = [], bool $keepPage = false): string
     if ($page <= 1) {
         unset($query['page']);
     }
-    $path = basename($_SERVER['SCRIPT_NAME'] ?? 'shop-grid.php');
+    $path = basename($_SERVER['SCRIPT_NAME'] ?? 'catagory.php');
     return $query ? $path . '?' . http_build_query($query, '', '&') : $path;
 }

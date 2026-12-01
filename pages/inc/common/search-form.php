@@ -6,12 +6,12 @@
 $searchValue = $searchValue ?? '';
 $searchSuggestions = $searchSuggestions ?? false;
 $suggestions = [
-    'Canapés' => 'shop-grid.php?cat=salon&sub=canapes',
-    'Chaises' => 'shop-grid.php?cat=salle-a-manger&sub=chaises',
-    'Tables' => 'shop-grid.php?cat=salle-a-manger&sub=tables',
-    'Lits' => 'shop-grid.php?cat=chambre&sub=lits',
-    'Bureaux' => 'shop-grid.php?cat=bureau&sub=bureaux',
-    'Luminaires' => 'shop-grid.php?cat=decoration&sub=luminaires',
+    'Canapés' => 'catagory.php?cat=salon&sub=canapes',
+    'Chaises' => 'catagory.php?cat=salle-a-manger&sub=chaises',
+    'Tables' => 'catagory.php?cat=salle-a-manger&sub=tables',
+    'Lits' => 'catagory.php?cat=chambre&sub=lits',
+    'Bureaux' => 'catagory.php?cat=bureau&sub=bureaux',
+    'Luminaires' => 'catagory.php?cat=decoration&sub=luminaires',
 ];
 ?>
 <div class="store-search">

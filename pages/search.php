@@ -25,7 +25,7 @@ $count = $catalog['total'];
     $header = [
         'variant' => 'menu',
         'title' => 'Recherche',
-        'back' => 'shop-grid.php',
+        'back' => 'catagory.php',
         'backClass' => 'back-button',
     ];
     include __DIR__ . '/inc/common/header.php';
@@ -42,7 +42,7 @@ $count = $catalog['total'];
         <div class="search-status text-center py-4" role="status">
           <h1 class="h5">Aucun résultat pour « <?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?> »</h1>
           <p>Vérifiez l'orthographe ou essayez un mot plus général.</p>
-          <a class="btn btn-primary" href="shop-grid.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Voir toute la boutique</a>
+          <a class="btn btn-primary" href="catagory.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Voir toute la boutique</a>
         </div>
         <?php else: ?>
         <h1 class="h6 mb-3" role="status"><?= $count ?> résultat<?= $count > 1 ? 's' : '' ?> pour « <?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?> »</h1>

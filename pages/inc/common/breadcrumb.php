@@ -5,16 +5,14 @@
  * Les pages absentes de $crumbParents n'ont que « Accueil » comme parent.
  */
 $crumbParents = [
-    'sub-catagory.php' => ['catagory.php'],
-    'flash-sale.php' => ['shop-grid.php'],
-    'single-product.php' => ['shop-grid.php'],
-    'search.php' => ['shop-grid.php'],
+    'flash-sale.php' => ['catagory.php'],
+    'single-product.php' => ['catagory.php'],
+    'search.php' => ['catagory.php'],
     'checkout.php' => ['cart.php'],
     'blog-details.php' => ['blog-grid.php'],
 ];
 $crumbLabels = [
-    'shop-grid.php' => 'Boutique',
-    'catagory.php' => 'Catégories',
+    'catagory.php' => 'Boutique',
     'cart.php' => 'Panier',
     'blog-grid.php' => 'Blog',
 ];
@@ -22,6 +20,9 @@ $crumbLabels = [
 $crumbs = [['Accueil', 'index.php']];
 foreach ($crumbParents[$currentPage] ?? [] as $parent) {
     $crumbs[] = [$crumbLabels[$parent] ?? $parent, $parent];
+}
+foreach ($header['crumbExtra'] ?? [] as $extraCrumb) {
+    $crumbs[] = $extraCrumb;
 }
 $crumbs[] = [$header['crumb'] ?? $header['title'], null];
 

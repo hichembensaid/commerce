@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <?php include __DIR__ . '/inc/common/head.php'; ?>
-  <body class="page-information page-about-us">
+  <?php
+  $pageMeta = [
+      'title' => 'À propos | L\'art du meuble',
+      'description' => 'L\'art du meuble, boutique de mobilier à Radès : qui nous sommes, comment commander et comment nous contacter.',
+  ];
+  include __DIR__ . '/inc/common/head.php';
+  ?>
+  <body class="page-information page-about-us page-legal">
     <!-- Preloader-->
     <?php include __DIR__ . '/inc/common/preloader.php'; ?>
     <!-- Header Area-->
@@ -15,38 +21,26 @@
     include __DIR__ . '/inc/common/header.php';
     ?>
     <?php include __DIR__ . '/inc/common/sidebar.php'; ?>
-    <div class="page-content-wrapper py-3">
+    <main class="page-content-wrapper">
       <div class="container">
-        <div class="card">
-          <div class="card-body">
-            <div class="about-content-wrap"><img class="mb-3" src="assets/img/bg-img/12.png" alt="">
-              <h5>Nous sommes là pour tous vos besoins. Ensemble, rendons le monde plus sûr. Restez chez vous, restez en sécurité.</h5>
-              <p>Un template de boutique e-commerce polyvalent. Il est très bien conçu avec des fonctionnalités modernes et codé avec les dernières technologies.</p>
-              <p>Il s'affiche parfaitement sur tous les appareils : smartphones, tablettes, ordinateurs portables et fixes.</p>
-              <ul class="mb-3 ps-3">
-                <li><i class="ti ti-check me-1"></i>Template e-commerce mobile polyvalent.</li>
-                <li><i class="ti ti-check me-1"></i>Bien conçu avec des fonctionnalités modernes.</li>
-                <li><i class="ti ti-check me-1"></i>Codé avec les dernières technologies.</li>
-              </ul>
-              <p>Il s'affiche parfaitement sur tous les appareils : smartphones, tablettes, ordinateurs portables et fixes.</p>
-              <div class="row g-2">
-                <div class="col-6"><img class="mb-3 rounded" src="assets/img/bg-img/12.jpg" alt=""></div>
-                <div class="col-6"><img class="mb-3 rounded" src="assets/img/bg-img/16.jpg" alt=""></div>
-              </div>
-              <p>Un template de boutique e-commerce polyvalent. Il est très bien conçu avec des fonctionnalités modernes et codé avec les dernières technologies.</p>
-              <p>Il s'affiche parfaitement sur tous les appareils : smartphones, tablettes, ordinateurs portables et fixes.</p>
-              <h6>Aide aux auteurs</h6>
-              <p>Nous sommes là pour vous aider à créer votre boutique en ligne. N'hésitez pas à nous contacter pour toute question.</p>
-              <h6>Aide aux acheteurs</h6>
-              <p>Notre équipe est disponible pour vous accompagner dans vos achats. Nous vous garantissons une expérience d'achat sécurisée et agréable.</p>
-              <div class="contact-btn-wrap text-center">
-                <p class="mb-2">Pour plus d'informations, soumettez une demande.</p><a class="btn btn-primary btn-lg w-100" href="contact.php"><i class="ti ti-mail"></i>Nous contacter</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        <article class="privacy-policy-wrapper legal-wrapper py-3">
+          <h1 class="h5 text-uppercase">À propos</h1>
+          <p>L'art du meuble est une boutique de mobilier basée à Radès, en Tunisie. Retrouvez sur ce site nos catégories de meubles et passez commande en ligne.</p>
+          <h2 class="h6">Notre boutique</h2>
+          <p>Avenue Farhat Hached, Radès 2040, Tunisie.</p>
+          <ul>
+            <li>Email : <a href="mailto:lart_du_meuble_rades@yahoo.fr">lart_du_meuble_rades@yahoo.fr</a></li>
+            <li>Téléphone : <a href="tel:+21697603211">+216 97 603 211</a></li>
+          </ul>
+          <h2 class="h6">Commander</h2>
+          <p>Il n'y a pas de compte client : vous choisissez vos produits, validez votre panier puis renseignez vos coordonnées de livraison. Nous vous appelons ensuite pour confirmer la commande et organiser la livraison.</p>
+          <p>Pour en savoir plus, consultez la page <a href="delivery-returns.php">Livraison et retours</a> et notre <a href="privacy-policy.php">politique de confidentialité</a>.</p>
+          <h2 class="h6">Une question ?</h2>
+          <p>Notre équipe vous répond par téléphone, par email ou via la page <a href="contact.php">Contact</a>.</p>
+          <a class="btn btn-primary btn-lg w-100" href="contact.php"><i class="ti ti-mail" aria-hidden="true"></i> Nous contacter</a>
+        </article>
       </div>
-    </div>
+    </main>
     <!-- Internet Connection Status-->
     <?php include __DIR__ . '/inc/common/internet-status.php'; ?>
     <!-- Footer Nav-->

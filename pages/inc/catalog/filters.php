@@ -5,7 +5,7 @@
 $filterCategories = require __DIR__ . '/../../data/categories.php';
 $filterParams = $catalog['params'];
 $filterActive = catalog_active_filters($filterParams);
-$filterAction = basename($_SERVER['SCRIPT_NAME'] ?? 'shop-grid.php');
+$filterAction = basename($_SERVER['SCRIPT_NAME'] ?? 'catagory.php');
 ?>
 <div class="offcanvas-lg offcanvas-start suha-filter-offcanvas-wrap" tabindex="-1" id="suhaFilterOffcanvas" aria-label="Filtres">
   <button class="btn-close text-reset" type="button" data-bs-dismiss="offcanvas" aria-label="Fermer les filtres"></button>

@@ -54,7 +54,7 @@
                     <span class="lart-eyebrow" data-animation="fadeInUp" data-delay="100ms" data-duration="1000ms">Mobilier premium</span>
                     <h2 class="hero-title" data-animation="fadeInUp" data-delay="200ms" data-duration="1000ms">Harmonie</h2>
                     <p data-animation="fadeInUp" data-delay="400ms" data-duration="1000ms">Vivez le design, chez vous.</p>
-                    <a class="btn btn-primary" href="shop-grid.php" data-animation="fadeInUp" data-delay="600ms" data-duration="1000ms">Commander<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                    <a class="btn btn-primary" href="catagory.php" data-animation="fadeInUp" data-delay="600ms" data-duration="1000ms">Commander<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
                   </div>
                   <div class="hero-visual"><img src="assets/img/product/5.png" alt="Fauteuil gris anthracite à pieds en bois clair" width="300" height="300"></div>
                 </div>
@@ -71,7 +71,7 @@
           <p>Découvrez notre collection exclusive de meubles de qualité : salles à manger, salons, chambres, bureaux et accessoires. Livraison partout en Tunisie.</p>
         </div>
         <div class="home-intro-actions">
-          <a class="btn btn-primary btn-lg" href="shop-grid.php">Voir la boutique<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-primary btn-lg" href="catagory.php">Voir la boutique<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-outline-primary btn-lg" href="contact.php"><i class="ti ti-phone" aria-hidden="true"></i>Nous contacter</a>
         </div>
       </section>
@@ -155,7 +155,7 @@
       <section class="top-products-area home-section" aria-labelledby="home-popular-title">
         <div class="container">
           <div class="section-heading d-flex align-items-end justify-content-between">
-            <h2 class="lart-section-title" id="home-popular-title">Produits populaires</h2><a class="section-link" href="shop-grid.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            <h2 class="lart-section-title" id="home-popular-title">Produits populaires</h2><a class="section-link" href="catagory.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="row g-2 product-grid">
             <!-- Product Card -->
@@ -181,7 +181,7 @@
             <span class="lart-eyebrow">Bois massif</span>
             <h2 id="home-cta-title">Collection Bois Massif</h2>
             <p>Découvrez notre sélection de meubles en bois massif de qualité supérieure.</p>
-            <a class="btn btn-light btn-lg" href="shop-grid.php">Voir la collection<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            <a class="btn btn-light btn-lg"             href="catagory.php">Voir la collection<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="lart-cta-visual"><img src="assets/img/bg-img/21.jpg" alt="" width="1200" height="800" loading="lazy"></div>
         </div>
@@ -190,7 +190,7 @@
       <section class="weekly-best-seller-area home-section" aria-labelledby="home-best-title">
         <div class="container">
           <div class="section-heading d-flex align-items-end justify-content-between">
-            <h2 class="lart-section-title" id="home-best-title">Meilleures ventes</h2><a class="section-link" href="shop-grid.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            <h2 class="lart-section-title" id="home-best-title">Meilleures ventes</h2><a class="section-link" href="catagory.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="row g-2 product-grid">
             <!-- Weekly Product Card -->
@@ -209,18 +209,7 @@
           </div>
         </div>
       </section>
-      <!-- Discount Coupon Card-->
-      <div class="container">
-        <div class="discount-coupon-card p-4 p-lg-5">
-          <div class="d-flex align-items-center gap-3">
-            <div class="discountIcon"><img src="assets/img/core-img/discount.png" alt="" width="48" height="48"></div>
-            <div class="text-content">
-              <h2 class="h5 text-white mb-2">20% de réduction !</h2>
-              <p class="text-white mb-0">Utilisez le code <span class="coupon-code">LART20</span> à la commande.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+
       <!-- Featured Products Wrapper-->
       <section class="featured-products-wrapper home-section" aria-labelledby="home-featured-title">
         <div class="container">

@@ -53,7 +53,7 @@
                     <dt>Remarque</dt><dd data-order-field="note"></dd>
                   </dl>
                   <p class="checkout-cod-note mt-3 mb-0">Une erreur ? Appelez-nous au <a href="tel:+21697603211">+216 97 603 211</a> en indiquant votre numéro de commande.</p>
-                  <a class="btn btn-primary w-100 mt-3" href="shop-grid.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Continuer mes achats</a>
+                  <a class="btn btn-primary w-100 mt-3" href="catagory.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Continuer mes achats</a>
                 </div>
               </section>
             </aside>
@@ -63,7 +63,7 @@
           <span class="contact-eyebrow"><i class="ti ti-info-circle" aria-hidden="true"></i> Aucune commande</span>
           <h1>Aucune commande récente</h1>
           <p>Nous n'avons pas trouvé de commande à afficher sur cet appareil. Si vous venez de commander, nous vous appellerons pour la confirmer.</p>
-          <a class="btn btn-primary mt-2" href="shop-grid.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Parcourir la boutique</a>
+          <a class="btn btn-primary mt-2" href="catagory.php"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Parcourir la boutique</a>
         </div>
       </div>
     </main>

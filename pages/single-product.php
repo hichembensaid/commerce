@@ -29,7 +29,7 @@ $pageProductImageCount = count($pageProduct['gallery']);
         'variant' => 'menu',
         'title' => 'Détails du produit',
         'crumb' => $pageProduct['name'],
-        'back' => 'shop-grid.php',
+        'back' => 'catagory.php',
         'backClass' => 'back-button',
     ];
     include __DIR__ . '/inc/common/header.php';
@@ -117,7 +117,7 @@ $pageProductImageCount = count($pageProduct['gallery']);
         <!-- Related Products Slides-->
         <section class="related-product-wrapper commerce-product-section" aria-labelledby="product-related-title">
           <div class="section-heading d-flex align-items-center justify-content-between">
-            <h2 class="lart-section-title" id="product-related-title">Produits similaires</h2><a class="section-link" href="shop-grid.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            <h2 class="lart-section-title" id="product-related-title">Produits similaires</h2><a class="section-link" href="catagory.php">Voir tout<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
           <!-- Related Products Slider-->
           <div class="related-product-slide swiper">

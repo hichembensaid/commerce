@@ -4,8 +4,7 @@
   <nav class="desktop-nav" aria-label="Navigation principale">
     <?php foreach ([
         'index.php' => 'Accueil',
-        'shop-grid.php' => 'Boutique',
-        'catagory.php' => 'Catégories',
+        'catagory.php' => 'Boutique',
         'blog-grid.php' => 'Blog',
         'about-us.php' => 'À propos',
     ] as $navHref => $navLabel): ?>

@@ -5,15 +5,15 @@
         <a class="site-footer-brand" href="index.php" aria-label="L'art du meuble, accueil"><?php include __DIR__ . '/brand-logo.php'; ?></a>
         <p class="site-footer-tagline">Bien meubler, mieux vivre.</p>
         <p>Séjours, chambres à coucher, salles à manger, bureautique, cuisines et solutions de rangement en Tunisie.</p>
-        <a class="site-footer-discover" href="shop-grid.php">Explorer la collection <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a class="site-footer-discover" href="catagory.php">Explorer la collection <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
       <nav class="site-footer-links" aria-label="Nos univers">
         <h2>Nos univers</h2>
         <ul>
-          <li><a href="catagory.php">Séjours</a></li>
-          <li><a href="catagory.php">Chambres à coucher</a></li>
-          <li><a href="catagory.php">Salles à manger</a></li>
-          <li><a href="catagory.php">Bureautique</a></li>
+          <li><a href="catagory.php?cat=salon">Séjours</a></li>
+          <li><a href="catagory.php?cat=chambre">Chambres à coucher</a></li>
+          <li><a href="catagory.php?cat=salle-a-manger">Salles à manger</a></li>
+          <li><a href="catagory.php?cat=bureau">Bureautique</a></li>
           <li><a href="catagory.php">Cuisines</a></li>
           <li><a href="catagory.php">Rangement</a></li>
         </ul>
@@ -21,7 +21,7 @@
       <nav class="site-footer-links" aria-label="Boutique et compte">
         <h2>Boutique</h2>
         <ul>
-          <li><a href="shop-grid.php">Collection</a></li>
+          <li><a href="catagory.php">Collection</a></li>
           <li><a href="flash-sale.php">Ventes flash</a></li>
           <li><a href="blog-grid.php">Le journal</a></li>
           <li><a href="wishlist-list.php">Mes favoris</a></li>
@@ -61,7 +61,7 @@
           <?php $footerPage = basename($_SERVER['SCRIPT_NAME'] ?? ''); ?>
           <?php foreach ([
               ['index.php', 'ti-home', 'Accueil'],
-              ['shop-grid.php', 'ti-shopping-bag', 'Boutique'],
+              ['catagory.php', 'ti-shopping-bag', 'Boutique'],
               ['cart.php', 'ti-basket', 'Panier'],
               ['wishlist-list.php', 'ti-heart', 'Favoris'],
               ['contact.php', 'ti-message', 'Contact'],

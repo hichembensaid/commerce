@@ -9,7 +9,7 @@
     $header = [
         'variant' => 'menu',
         'title' => 'Mon panier',
-        'back' => 'shop-grid.php',
+        'back' => 'catagory.php',
         'backClass' => 'back-button',
     ];
     include __DIR__ . '/inc/common/header.php';
@@ -59,7 +59,7 @@
                   </tr>
                 </tbody>
               </table>
-              <p class="cart-empty-message text-center mb-0 py-4" data-cart-empty hidden>Votre panier est vide. <a href="shop-grid.php">Parcourir la boutique</a>.</p>
+              <p class="cart-empty-message text-center mb-0 py-4" data-cart-empty hidden>Votre panier est vide. <a href="catagory.php">Parcourir la boutique</a>.</p>
             </div>
           </div>
           <div class="commerce-cart-sidebar">
