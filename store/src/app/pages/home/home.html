@@ -1,0 +1,135 @@
+<main class="page-content-wrapper">
+  <div class="container pt-3">
+    <app-search-form [showSuggestions]="true" />
+  </div>
+
+  <div class="container">
+    <app-hero-slides [slides]="heroSlides" />
+  </div>
+
+  <section class="container home-intro" aria-labelledby="home-heading">
+    <div class="home-intro-copy">
+      <span class="lart-eyebrow">L'art du meuble · Radès</span>
+      <h1 id="home-heading">Votre expert en mobilier en Tunisie</h1>
+      <p>Découvrez notre collection exclusive de meubles de qualité : salles à manger, salons, chambres, bureaux et accessoires. Livraison partout en Tunisie.</p>
+    </div>
+    <div class="home-intro-actions">
+      <a class="btn btn-primary btn-lg" routerLink="/boutique">Voir la boutique<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-outline-primary btn-lg" routerLink="/contact"><i class="ti ti-phone" aria-hidden="true"></i>Nous contacter</a>
+    </div>
+  </section>
+
+  <section class="product-catagories-wrapper home-section" aria-labelledby="home-categories-title">
+    <div class="container">
+      <app-section-heading title="Nos catégories" headingId="home-categories-title" linkLabel="Tout voir" />
+      <div class="row g-2">
+        @for (category of categories; track category.label) {
+          <div class="col-3">
+            <div class="card catagory-card" [class.active]="category.active">
+              <div class="card-body px-2"><a routerLink="/boutique"><i class="ti" [class]="category.icon" aria-hidden="true"></i><span>{{ category.label }}</span></a></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="flash-sale-wrapper home-band home-section" aria-labelledby="home-flash-title">
+    <div class="container">
+      <app-section-heading title="Offres spéciales" headingId="home-flash-title" titleClass="d-flex align-items-center">
+        <app-countdown cssClass="sales-end-timer ps-0 d-flex align-items-center" [date]="flashEnd" />
+      </app-section-heading>
+      <div class="flash-sale-slide swiper" [appSwiper]="flashOptions">
+        <div class="swiper-wrapper">
+          @for (product of flashProducts; track $index) {
+            <div class="swiper-slide">
+              <app-product-card-flash [product]="product" />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container home-reassurance" aria-label="Nos engagements">
+    <ul class="reassurance-list ps-0">
+      @for (item of reassurance; track item.title) {
+        <li>
+          <span class="reassurance-icon"><i class="ti" [class]="item.icon" aria-hidden="true"></i></span>
+          <span><strong>{{ item.title }}</strong><small>{{ item.text }}</small></span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="top-products-area home-section" aria-labelledby="home-popular-title">
+    <div class="container">
+      <app-section-heading title="Produits populaires" headingId="home-popular-title" linkLabel="Voir tout" />
+      <div class="row g-2 product-grid">
+        @for (product of popularProducts; track $index) {
+          <div class="col-6 product-grid-item">
+            <app-product-card-grid [product]="product" />
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="home-cta-title">
+    <div class="lart-cta">
+      <div class="lart-cta-copy">
+        <span class="lart-eyebrow">Bois massif</span>
+        <h2 id="home-cta-title">Collection Bois Massif</h2>
+        <p>Découvrez notre sélection de meubles en bois massif de qualité supérieure.</p>
+        <a class="btn btn-light btn-lg" routerLink="/boutique">Voir la collection<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="lart-cta-visual"><img src="assets/img/bg-img/21.jpg" alt="" width="1200" height="800" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="weekly-best-seller-area home-section" aria-labelledby="home-best-title">
+    <div class="container">
+      <app-section-heading title="Meilleures ventes" headingId="home-best-title" linkLabel="Voir tout" />
+      <div class="row g-2 product-grid">
+        @for (product of bestSellers; track $index) {
+          <div class="col-12 product-list-item">
+            <app-product-card-list [product]="product" />
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="featured-products-wrapper home-section" aria-labelledby="home-featured-title">
+    <div class="container">
+      <app-section-heading title="Produits spéciaux" headingId="home-featured-title" linkLabel="Voir les promotions" linkTo="/promotions" />
+      <div class="row g-2 product-grid">
+        @for (product of featuredProducts; track $index) {
+          <div class="col-4 product-grid-item">
+            <app-product-card-featured [product]="product" />
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-3 home-collections" aria-labelledby="home-collections-title">
+    <app-section-heading title="Nos collections" headingId="home-collections-title" linkLabel="Voir toutes les collections" />
+    <ul class="collection-grid ps-0">
+      @for (collection of collections; track collection.label) {
+        <li>
+          <a class="collection-tile" routerLink="/boutique">
+            <span class="collection-media">
+              @if (collection.image; as image) {
+                <img [src]="image" alt="" width="300" height="300" loading="lazy">
+              } @else {
+                <i class="ti" [class]="collection.icon" aria-hidden="true"></i>
+              }
+            </span>
+            <span class="collection-title"><span>{{ collection.label }}</span><span class="badge bg-primary" [attr.aria-label]="collection.count + ' produits'">{{ collection.count }}</span></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</main>

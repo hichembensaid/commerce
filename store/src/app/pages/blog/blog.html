@@ -1,0 +1,30 @@
+<main class="page-content-wrapper">
+  <div class="blog-wrapper py-3">
+    <div class="container">
+      <div class="section-heading d-flex align-items-center justify-content-between mb-3">
+        <h6>Blog {{ layout() === 'grid' ? 'Grille' : 'Liste' }}</h6>
+        <div class="layout-options">
+          <a href="#" [class.active]="layout() === 'grid'" aria-label="Affichage en grille" (click)="setLayout($event, 'grid')"><i class="ti ti-border-all"></i></a>
+          <a href="#" [class.active]="layout() === 'list'" aria-label="Affichage en liste" (click)="setLayout($event, 'list')"><i class="ti ti-list-check"></i></a>
+        </div>
+      </div>
+      <div class="row g-2 blog-posts">
+        @for (post of posts; track post.title) {
+          <app-blog-card [post]="post" [layout]="layout()" />
+        }
+      </div>
+      <div class="section-heading pt-3">
+        <h6>Read by category</h6>
+      </div>
+      <div class="row g-2">
+        @for (category of categories; track category.label) {
+          <div class="col-4">
+            <div class="card blog-catagory-card">
+              <div class="card-body"><a href="#" (click)="$event.preventDefault()"><i class="ti" [class]="'ti-' + category.icon"></i><span class="d-block">{{ category.label }}</span></a></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</main>

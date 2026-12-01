@@ -1,0 +1,6 @@
+<div class="card flash-sale-card">
+  <div class="card-body"><a routerLink="/produit"><img [src]="product().image" [alt]="product().title"><span class="product-title">{{ product().title }}</span><app-price [price]="product().price" [originalPrice]="product().originalPrice" originalClass="real-price" /><span class="progress-title">{{ product().sold }}</span>
+    <div class="progress">
+      <div [class]="product().progressClass ?? 'progress-bar'" role="progressbar" [style.width.%]="product().progress" [attr.aria-valuenow]="product().progress" aria-valuemin="0" aria-valuemax="100"></div>
+    </div></a></div>
+</div>

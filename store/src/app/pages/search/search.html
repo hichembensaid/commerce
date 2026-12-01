@@ -1,0 +1,25 @@
+<main class="page-content-wrapper">
+  <div class="container py-3">
+    <app-search-form [value]="term()" />
+
+    @if (!term()) {
+      <p class="catalog-summary mt-3" role="status">Saisissez un mot pour rechercher un produit.</p>
+    } @else if (!total()) {
+      <div class="search-status text-center py-5" role="status">
+        <h1 class="h5">Aucun résultat pour « {{ term() }} »</h1>
+        <p>Vérifiez l'orthographe ou essayez un terme plus général (canapé, table, lit…).</p>
+        <a class="btn btn-primary" routerLink="/boutique">Voir toute la boutique</a>
+      </div>
+    } @else {
+      <h1 class="h6 mt-3 mb-2" role="status">{{ total() }} résultat{{ total() > 1 ? 's' : '' }} pour « {{ term() }} »</h1>
+      <div class="row g-2 product-grid">
+        @for (product of items(); track product.id) {
+          <div class="col-6 col-md-4 product-grid-item">
+            <app-product-card-grid [product]="product" />
+          </div>
+        }
+      </div>
+      <app-pagination [current]="page()" [last]="lastPage()" />
+    }
+  </div>
+</main>

@@ -1,0 +1,60 @@
+<main class="page-content-wrapper">
+  <article class="blog-article" itemscope itemtype="https://schema.org/Article">
+    <header class="blog-article-header">
+      <div class="container">
+        <a class="blog-article-category" routerLink="/blog" itemprop="articleSection">{{ article.category }}</a>
+        <h1 class="blog-article-title" itemprop="headline">{{ article.title }}</h1>
+        <p class="blog-article-excerpt" itemprop="description">{{ article.excerpt }}</p>
+        <ul class="blog-article-meta">
+          <li><i class="ti ti-user" aria-hidden="true"></i><span class="visually-hidden">Auteur : </span><span itemprop="author">{{ article.author }}</span></li>
+          <li><i class="ti ti-calendar" aria-hidden="true"></i><span class="visually-hidden">Publié le </span><time [attr.datetime]="article.publishedIso" itemprop="datePublished">{{ article.publishedLabel }}</time></li>
+          <li><i class="ti ti-clock" aria-hidden="true"></i>{{ article.minutes }} min de lecture</li>
+        </ul>
+      </div>
+    </header>
+    <div class="container">
+      <figure class="blog-article-hero">
+        <img [src]="article.image" [alt]="article.title" itemprop="image" fetchpriority="high">
+        <a class="blog-article-bookmark" href="#" aria-label="Enregistrer l'article" (click)="noop($event)"><i class="ti ti-bookmark" aria-hidden="true"></i></a>
+      </figure>
+    </div>
+    <div class="container">
+      <div class="blog-article-body" itemprop="articleBody">
+        @for (block of article.content; track $index) {
+          @switch (block.type) {
+            @case ('paragraph') { <p>{{ block.text }}</p> }
+            @case ('heading') { <h2>{{ block.text }}</h2> }
+            @case ('quote') { <blockquote><p>{{ block.text }}</p></blockquote> }
+            @case ('list') {
+              <ul>
+                @for (item of block.items; track item) { <li>{{ item }}</li> }
+              </ul>
+            }
+          }
+        }
+      </div>
+      <footer class="blog-article-footer">
+        <ul class="blog-article-tags" aria-label="Tags">
+          @for (tag of article.tags; track tag) { <li itemprop="keywords">{{ tag }}</li> }
+        </ul>
+        <a class="btn btn-primary btn-sm" routerLink="/blog">Voir la catégorie {{ article.category }}</a>
+      </footer>
+    </div>
+  </article>
+  <section class="blog-related" aria-labelledby="related-reading">
+    <div class="container">
+      <h2 id="related-reading">Articles associés</h2>
+      <ul class="blog-related-list">
+        @for (post of related; track post.title) {
+          <li>
+            <a routerLink="/blog/article">
+              <img [src]="'assets/img/bg-img/' + post.grid.image" alt="" loading="lazy">
+              <span class="blog-related-title">{{ post.title }}</span>
+              <span class="blog-related-meta">{{ post.grid.minutes }} min de lecture</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+</main>

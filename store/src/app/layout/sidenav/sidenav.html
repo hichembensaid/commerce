@@ -1,0 +1,33 @@
+<div class="offcanvas offcanvas-start suha-offcanvas-wrap" [class.show]="open()" tabindex="-1" id="suhaOffcanvas" aria-label="Navigation principale" [attr.aria-hidden]="!open()" [attr.inert]="open() ? null : ''">
+  <button class="btn-close btn-close-white" type="button" aria-label="Fermer" (click)="close()"></button>
+  <div class="offcanvas-body">
+    <div class="sidenav-profile">
+      <div class="user-profile"><img src="assets/img/core-img/logo_medium.png" alt=""></div>
+      <div class="user-info">
+        <h5 class="user-name mb-1 text-white">L'art du meuble</h5>
+        <div class="sidenav-theme-toggle">
+          <div class="form-check form-switch dark-mode-switch">
+            <input class="form-check-input" type="checkbox" id="darkSwitch" [checked]="theme.isDark()" (change)="onThemeChange($event)">
+            <label class="form-check-label" for="darkSwitch"><i class="ti ti-moon" aria-hidden="true"></i>Mode sombre</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="sidenav-nav ps-0">
+      @for (category of categories; track category.slug) {
+        <li class="suha-dropdown-menu"><a routerLink="/boutique" [queryParams]="{ cat: category.slug }" (click)="close()"><i class="ti" [class]="category.icon" aria-hidden="true"></i>{{ category.label }}</a>
+          <ul [style.display]="expanded() === category.slug ? 'block' : 'none'">
+            @for (sub of category.subs; track sub.slug) {
+              <li><a routerLink="/boutique" [queryParams]="{ cat: category.slug, sub: sub.slug }" (click)="close()">{{ sub.label }}</a></li>
+            }
+          </ul>
+          <div class="dropdown-trigger-btn" [class.active]="expanded() === category.slug" role="button" tabindex="0" [attr.aria-expanded]="expanded() === category.slug" [attr.aria-label]="'Sous-catégories de ' + category.label" (click)="toggleCategory(category.slug)" (keydown.enter)="toggleCategory(category.slug)" (keydown.space)="toggleCategory(category.slug); $event.preventDefault()"><i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+        </li>
+      }
+      <li><a routerLink="/boutique" (click)="close()"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Tous les produits</a></li>
+    </ul>
+  </div>
+</div>
+@if (open()) {
+  <div class="offcanvas-backdrop fade show" (click)="close()"></div>
+}

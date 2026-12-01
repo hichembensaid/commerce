@@ -1,0 +1,6 @@
+<app-header [config]="headerConfig()" (menuToggle)="menuOpen.set(true)" (filterToggle)="filterPanel.toggle()" />
+<app-sidenav [(open)]="menuOpen" />
+<router-outlet />
+<app-connection-status />
+<app-footer />
+<app-scroll-top />

@@ -1,0 +1,47 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { FilterPanel } from './core/filter-panel';
+import { ThemeService } from './core/theme.service';
+import { ConnectionStatus } from './layout/connection-status/connection-status';
+import { Footer } from './layout/footer/footer';
+import { Header, HeaderConfig } from './layout/header/header';
+import { ScrollTop } from './layout/scroll-top/scroll-top';
+import { Sidenav } from './layout/sidenav/sidenav';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, Header, Sidenav, Footer, ScrollTop, ConnectionStatus],
+  templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class App {
+  private readonly router = inject(Router);
+  protected readonly filterPanel = inject(FilterPanel);
+  protected readonly menuOpen = signal(false);
+
+  /** Configuration de l'en-tête déclarée dans `data.header` de la route active. */
+  protected readonly headerConfig = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.findHeaderConfig(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: null },
+  );
+
+  constructor() {
+    // Instancie le service pour restaurer le thème enregistré dès le démarrage.
+    inject(ThemeService);
+  }
+
+  private findHeaderConfig(route: ActivatedRouteSnapshot): HeaderConfig | null {
+    let current: ActivatedRouteSnapshot | null = route;
+    let config: HeaderConfig | null = null;
+    while (current) {
+      config = (current.data['header'] as HeaderConfig | undefined) ?? config;
+      current = current.firstChild;
+    }
+    return config;
+  }
+}

@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CartService } from '../../core/cart.service';
+import { BrandLogo } from '../../shared/brand-logo/brand-logo';
+import { Breadcrumb, Crumb } from '../../shared/breadcrumb/breadcrumb';
+
+export interface HeaderConfig {
+  title: string;
+  back: string;
+  crumbs: Crumb[];
+  filter?: boolean;
+}
+
+@Component({
+  selector: 'app-header',
+  imports: [RouterLink, RouterLinkActive, BrandLogo, Breadcrumb],
+  templateUrl: './header.html',
+  host: { style: 'display: contents' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Header {
+  /** Sans configuration : en-tête « logo » de l'accueil. */
+  readonly config = input<HeaderConfig | null>(null);
+  protected readonly cart = inject(CartService);
+  readonly menuToggle = output<void>();
+  readonly filterToggle = output<void>();
+
+  protected readonly navLinks = [
+    { path: '/', label: 'Accueil', exact: true },
+    { path: '/boutique', label: 'Boutique', exact: false },
+    { path: '/blog', label: 'Blog', exact: false },
+    { path: '/a-propos', label: 'À propos', exact: false },
+  ];
+}
