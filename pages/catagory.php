@@ -23,14 +23,6 @@ $catalog = catalog_page(catalog_unique_products($products));
       <?php include __DIR__ . '/inc/catalog/filters.php'; ?>
     <div class="page-content-wrapper">
       <div class="container">
-        <!-- Catagory Banner-->
-        <div class="pt-3">
-          <div class="catagory-single-img" style="background-image: url('assets/img/bg-img/5.jpg')"></div>
-        </div>
-        <header class="py-3">
-          <h1 class="h4 mb-2">Shop product categories</h1>
-          <p class="mb-0">Browse fashion, groceries, health and beauty, sports, home appliances, travel and products for families. Open a category to explore matching products.</p>
-        </header>
         <!-- Product Catagories-->
         <div class="product-catagories-wrapper py-3">
           <div class="section-heading">
