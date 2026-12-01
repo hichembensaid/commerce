@@ -201,18 +201,45 @@ document.addEventListener('DOMContentLoaded', function () {
        PRODUCTS SLIDES (Swiper)
     ========================== */
     if (typeof Swiper !== 'undefined' && document.querySelector('.product-slides')) {
+        var productReduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var productThumbs = document.querySelectorAll('[data-product-thumb]');
+        var productSlideCurrent = document.querySelector('[data-product-slide-current]');
+        var syncProductGallery = function (swiper) {
+            productThumbs.forEach(function (thumb, index) {
+                if (index === swiper.activeIndex) {
+                    thumb.setAttribute('aria-current', 'true');
+                } else {
+                    thumb.removeAttribute('aria-current');
+                }
+            });
+            if (productSlideCurrent) productSlideCurrent.textContent = String(swiper.activeIndex + 1);
+        };
         var productSlides = new Swiper('.product-slides', {
             slidesPerView: 1,
             spaceBetween: 0,
             loop: false,
-            autoplay: {
+            autoplay: productReduceMotion ? false : {
                 delay: 5000,
-                disableOnInteraction: false
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true
             },
             navigation: {
                 nextEl: '.product-slide-next',
                 prevEl: '.product-slide-prev'
+            },
+            a11y: {
+                prevSlideMessage: 'Image précédente',
+                nextSlideMessage: 'Image suivante'
+            },
+            on: {
+                init: syncProductGallery,
+                slideChange: syncProductGallery
             }
+        });
+        productThumbs.forEach(function (thumb, index) {
+            thumb.addEventListener('click', function () {
+                productSlides.slideTo(index);
+            });
         });
     }
 

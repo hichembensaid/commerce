@@ -19,7 +19,7 @@
     // Dans chaque thème, un fichier par page ou fonctionnalité ; mode sombre et responsive sont rangés avec leur page.
     $cssThemes = [
         'suha' => ['base', 'layout', 'home', 'catalog', 'product', 'cart', 'checkout', 'blog', 'contact', 'info', 'legal', 'showcase', 'modes', 'footer', 'rtl'],
-        'lart' => ['tokens', 'base', 'header', 'home', 'product-cards', 'home-sections', 'footer', 'motion'],
+        'lart' => ['tokens', 'base', 'header', 'home', 'product-cards', 'product', 'home-sections', 'footer', 'motion'],
     ];
     foreach ($cssThemes as $cssTheme => $cssFiles) {
         foreach ($cssFiles as $cssFile) {
