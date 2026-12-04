@@ -59,7 +59,7 @@ export default function ResourceTable({
                 {resource === 'categories' && categoryParentId(entry) && <span className="category-branch" aria-hidden="true">↳</span>}
                 {image ? <img src={resolveImage(image)} alt="" /> : <span className="entry-placeholder"><PackageOpen size={17} /></span>}
                 <div>
-                  <strong>{title}</strong>
+                  <strong>{resource === 'categories' && typeof entry.icon === 'string' && entry.icon.trim() && <i className={`category-table-icon ${tablerClass(entry.icon)}`} aria-hidden="true" />}{title}</strong>
                   {resource === 'categories' && <small className="category-table-context">
                     {categoryParentId(entry) ? `Sous-catégorie${parentName ? ` de ${parentName}` : ''}` : 'Catégorie principale'}
                   </small>}
@@ -90,6 +90,12 @@ export default function ResourceTable({
       </table>
     </div>
   );
+}
+
+// Accepte « ti ti-bed » comme « ti-bed ».
+function tablerClass(icon: string) {
+  const value = icon.trim();
+  return value.startsWith('ti ') ? value : `ti ${value}`;
 }
 
 function headerLabel(resource: ResourceKey) {

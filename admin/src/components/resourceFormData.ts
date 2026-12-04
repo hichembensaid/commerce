@@ -43,7 +43,7 @@ export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<
   if (resource === 'categories') return {
     name: value('name'), slug: value('slug'),
     parent: categoryParentId(data), externalId: value('externalId'), sortOrder: value('sortOrder') || '0',
-    image: value('image'), description: value('description'), isActive: data.isActive !== false,
+    image: value('image'), icon: value('icon'), description: value('description'), isActive: data.isActive !== false,
     metaTitle: value('metaTitle'), metaDescription: value('metaDescription'),
   };
 
@@ -183,7 +183,7 @@ export function formData(resource: ResourceKey, values: Record<string, FieldValu
     name: String(values.name ?? '').trim(),
     parent: optionalString('parent'), slug: optionalString('slug'), externalId: optionalString('externalId'),
     description: optionalString('description'), metaTitle: optionalString('metaTitle'),
-    metaDescription: optionalString('metaDescription'), image: optionalString('image'),
+    metaDescription: optionalString('metaDescription'), image: optionalString('image'), icon: optionalString('icon'),
     sortOrder: Number(values.sortOrder || 0), isActive: Boolean(values.isActive),
   };
 

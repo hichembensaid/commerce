@@ -23,6 +23,7 @@ export default function CategoryFields({ values, setValue, categories, entry, lo
       <FormField label="Slug" name="slug" value={values.slug} onChange={setValue} placeholder="ex. salle-a-manger" />
       <FormField label="Référence externe" name="externalId" value={values.externalId} onChange={setValue} />
       <FormField label="Description" name="description" value={values.description} onChange={setValue} multiline />
+      <FormField label="Icône" name="icon" value={values.icon} onChange={setValue} placeholder="ex. ti ti-bed" />
     </FormSection>
     <FormSection title="Classement et visibilité">
       <label className="form-field field-wide">
