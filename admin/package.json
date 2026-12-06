@@ -15,6 +15,10 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7",
+    "slate": "^0.147.7",
+    "slate-dom": "^0.147.3",
+    "slate-history": "^0.144.0",
+    "slate-react": "^0.147.7",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"
   },

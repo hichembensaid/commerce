@@ -176,7 +176,7 @@ export default function EntryEditor({
               setPrimaryFiles={setPrimaryFiles}
             />
           )}
-          {resource === 'pages' && <PageFields values={values} setValue={setValue} />}
+          {resource === 'pages' && <PageFields values={values} setValue={setValue} disabled={busy} />}
           {resource === 'orders' && <OrderFields values={values} setValue={setValue} entry={entry} />}
         </fieldset>
         {(jsonError || error) && <div className="form-error" role="alert">{jsonError || error}</div>}

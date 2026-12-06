@@ -30,7 +30,9 @@ export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<
   };
 
   if (resource === 'pages') return {
-    title: value('title'), slug: value('slug'), content: value('content'), isActive: data.isActive !== false,
+    title: value('title'), slug: value('slug'),
+    content: JSON.stringify(data.content ?? []), contentInitial: JSON.stringify(data.content ?? []),
+    isActive: data.isActive !== false,
     metaTitle: value('metaTitle'), metaDescription: value('metaDescription'),
   };
 
@@ -168,7 +170,9 @@ export function formData(resource: ResourceKey, values: Record<string, FieldValu
   }
 
   if (resource === 'pages') return {
-    title: String(values.title ?? '').trim(), slug: optionalString('slug'), content: optionalString('content'),
+    title: String(values.title ?? '').trim(), slug: optionalString('slug'),
+    ...(String(values.content ?? '') !== values.contentInitial
+      ? { content: JSON.parse(String(values.content ?? '[]')) } : {}),
     isActive: Boolean(values.isActive), metaTitle: optionalString('metaTitle'), metaDescription: optionalString('metaDescription'),
   };
 

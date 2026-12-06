@@ -24,6 +24,7 @@ export const resources: Record<ResourceKey, { label: string; singular: string }>
   'blog-categories': { label: 'Catégories de blog', singular: 'catégorie de blog' },
   pages: { label: 'Pages', singular: 'page' },
 };
+const readResourcePath = (resource: ResourceKey) => resource === 'pages' ? 'manage/pages' : resource;
 export type Pagination = { page: number; pageSize: number; pageCount: number; total: number };
 export type PagedEntries = { data: Entry[]; pagination: Pagination };
 
@@ -110,7 +111,7 @@ export async function getEntriesPaged(resource: ResourceKey, options: { page?: n
   if (resource === 'products') params.set('populate[categories][populate][0]', 'parent');
   if (resource === 'categories') params.set('populate[parent]', 'true');
   if (resource === 'blogs') params.set('populate[category]', 'true');
-  const response = await request<{ data: Entry[]; meta: { pagination: Pagination } }>(`/${resource}?${params}`);
+  const response = await request<{ data: Entry[]; meta: { pagination: Pagination } }>(`/${readResourcePath(resource)}?${params}`);
   return { data: response.data, pagination: response.meta.pagination };
 }
 
@@ -134,7 +135,7 @@ export async function createEntry(resource: ResourceKey, data: Record<string, un
 }
 export async function getEntry(resource: ResourceKey, entry: Entry) {
   const identifier = entry.documentId ?? entry.id;
-  return request<{ data: Entry }>(`/${resource}/${encodeURIComponent(String(identifier))}?populate[parent]=true`);
+  return request<{ data: Entry }>(`/${readResourcePath(resource)}/${encodeURIComponent(String(identifier))}?populate[parent]=true`);
 }
 
 export async function updateEntry(resource: ResourceKey, entry: Entry, data: Record<string, unknown>) {
