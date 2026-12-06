@@ -28,11 +28,15 @@ const MESSAGES: Record<ApiErrorKind, string> = {
   server: 'Le service est momentanément indisponible.',
 };
 
-export function toApiError(error: unknown): ApiError {
+export function toApiError(error: unknown, exposeValidationMessage = false): ApiError {
   if (error instanceof ApiError) return error;
   if (error instanceof Error && error.name === 'TimeoutError') return new ApiError('timeout', 0, MESSAGES.timeout);
   const status = error instanceof HttpErrorResponse ? error.status : 0;
   const kind: ApiErrorKind =
     status === 0 ? 'network' : status === 404 ? 'not-found' : status === 429 ? 'rate-limited' : status >= 500 ? 'server' : 'client';
+  if (exposeValidationMessage && error instanceof HttpErrorResponse && (status === 400 || status === 409)) {
+    const message: unknown = error.error?.error?.message;
+    if (typeof message === 'string' && message.length <= 500) return new ApiError(kind, status, message);
+  }
   return new ApiError(kind, status, MESSAGES[kind]);
 }

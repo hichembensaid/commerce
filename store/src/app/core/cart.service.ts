@@ -1,4 +1,6 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { OrdersApi } from './data/orders.api';
 
 export interface CartItem {
   id: string;
@@ -15,20 +17,18 @@ export interface Order {
   createdAt: string;
   customer: { fullName: string; phone: string; email: string };
   shipping: { governorate: string; city: string; address: string; note: string };
+  fiscalId?: string;
+  cin?: string;
   items: CartItem[];
   total: number;
 }
 
-const CART_KEY = 'suha-cart-v1';
-const ORDER_KEY = 'suha-last-order-v1';
-const MAX_QUANTITY = 99;
+export type OrderDetails = Pick<Order, 'customer' | 'shipping' | 'fiscalId' | 'cin'>;
 
-// Panier de démonstration, comme dans le site statique d'origine.
-const DEMO_ITEMS: CartItem[] = [
-  { id: 'ceramic-pot-set', name: 'Ceramic Pot Set', price: 1210, image: 'assets/img/product/11.png', quantity: 1 },
-  { id: 'bluetooth-speaker', name: 'Bluetooth Speaker', price: 987, image: 'assets/img/product/14.png', quantity: 2 },
-  { id: 'modern-gray-tops', name: 'Modern Gray Tops', price: 700, image: 'assets/img/product/10.png', quantity: 1 },
-];
+const CART_KEY = 'suha-cart-v1';
+const ORDER_KEY = 'suha-last-order-v2';
+const REQUEST_KEY = 'suha-order-request-v1';
+const MAX_QUANTITY = 99;
 
 export function formatCents(cents: number): string {
   return `${(cents / 100).toFixed(2).replace('.', ',')} DT`;
@@ -51,15 +51,17 @@ function isValid(item: unknown): item is CartItem {
   );
 }
 
-/** Panier côté client (localStorage). Sera remplacé par un appel API plus tard. */
+/** Panier local ; seules les commandes confirmees par Strapi le vident. */
 @Injectable({ providedIn: 'root' })
 export class CartService {
+  private readonly orders = inject(OrdersApi);
   private readonly state = signal<CartItem[]>(this.load());
 
   readonly items = this.state.asReadonly();
   readonly count = computed(() => this.state().reduce((sum, item) => sum + item.quantity, 0));
   readonly subtotal = computed(() => this.state().reduce((sum, item) => sum + item.price * item.quantity, 0));
   readonly lastOrder = signal<Order | null>(this.loadOrder());
+  readonly submitting = signal(false);
 
   add(item: Omit<CartItem, 'quantity'>, quantity = 1): void {
     this.update((items) => {
@@ -79,21 +81,52 @@ export class CartService {
     this.update((items) => items.filter((i) => i.id !== id));
   }
 
-  /** Enregistre la commande en local et vide le panier (aucun envoi pour l'instant). */
-  placeOrder(details: Pick<Order, 'customer' | 'shipping'>): Order {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const order: Order = {
-      id: `CMD-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`,
-      createdAt: now.toISOString(),
-      ...details,
-      items: this.state(),
-      total: this.subtotal(),
-    };
-    this.lastOrder.set(order);
-    this.write(ORDER_KEY, order);
-    this.update(() => []);
-    return order;
+  async placeOrder(details: OrderDetails): Promise<Order> {
+    if (this.submitting()) throw new Error('Une commande est deja en cours d\'envoi.');
+    const items = this.state().map((item) => ({ ...item }));
+    if (!items.length) throw new Error('Votre panier est vide.');
+    const fingerprint = JSON.stringify({ ...details, items: items.map(({ id, price, quantity }) => ({ id, price, quantity })) });
+    const requestId = this.requestId(fingerprint);
+    this.submitting.set(true);
+    try {
+      const receipt = await firstValueFrom(this.orders.place(requestId, details, items));
+      const order: Order = { ...receipt, ...details, items };
+      this.lastOrder.set(order);
+      this.write(ORDER_KEY, order);
+      this.pendingRequest = null;
+      this.write(REQUEST_KEY, null);
+      // Preserve products added while the request was in flight.
+      this.update((current) => current.flatMap((item) => {
+        const ordered = items.find((line) => line.id === item.id);
+        if (!ordered) return [item];
+        return item.quantity > ordered.quantity ? [{ ...item, quantity: item.quantity - ordered.quantity }] : [];
+      }));
+      return order;
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  private pendingRequest: { fingerprint: string; requestId: string } | null = null;
+
+  private requestId(fingerprint: string): string {
+    if (!this.pendingRequest) {
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(REQUEST_KEY) ?? 'null');
+        if (saved && typeof saved === 'object' && 'fingerprint' in saved && 'requestId' in saved
+          && typeof saved.fingerprint === 'string' && typeof saved.requestId === 'string'
+          && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.requestId)) {
+          this.pendingRequest = { fingerprint: saved.fingerprint, requestId: saved.requestId };
+        }
+      } catch (error) {
+        console.warn('Impossible de restaurer la reference de commande.', error);
+      }
+    }
+    if (this.pendingRequest?.fingerprint !== fingerprint) {
+      this.pendingRequest = { fingerprint, requestId: crypto.randomUUID() };
+      this.write(REQUEST_KEY, this.pendingRequest);
+    }
+    return this.pendingRequest.requestId;
   }
 
   private update(change: (items: CartItem[]) => CartItem[]): void {
@@ -105,12 +138,15 @@ export class CartService {
     try {
       const saved = localStorage.getItem(CART_KEY);
       if (saved === null) {
-        return DEMO_ITEMS;
+        return [];
       }
       const parsed: unknown = JSON.parse(saved);
-      return Array.isArray(parsed) && parsed.every(isValid) ? parsed : DEMO_ITEMS;
-    } catch {
-      return DEMO_ITEMS;
+      if (Array.isArray(parsed) && parsed.every(isValid)) return parsed;
+      console.warn('Le panier enregistre est invalide.');
+      return [];
+    } catch (error) {
+      console.warn('Impossible de restaurer le panier.', error);
+      return [];
     }
   }
 
@@ -118,7 +154,8 @@ export class CartService {
     try {
       const parsed = JSON.parse(localStorage.getItem(ORDER_KEY) ?? 'null') as Order | null;
       return parsed && Array.isArray(parsed.items) && parsed.customer && parsed.shipping ? parsed : null;
-    } catch {
+    } catch (error) {
+      console.warn('Impossible de restaurer la derniere commande.', error);
       return null;
     }
   }
@@ -126,8 +163,8 @@ export class CartService {
   private write(key: string, value: unknown): void {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Stockage indisponible : le panier reste valable pour la session en cours.
+    } catch (error) {
+      console.warn('Le stockage local est indisponible ; les donnees restent en memoire.', error);
     }
   }
 }

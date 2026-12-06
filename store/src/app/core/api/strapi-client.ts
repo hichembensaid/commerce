@@ -8,7 +8,7 @@ import { Page, StrapiList, StrapiOne } from './strapi.types';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** Seul point d'accès HTTP à Strapi : lecture publique (GET), sans cookie ni jeton. */
+/** Accès public à Strapi, sans cookie ni jeton. */
 @Injectable({ providedIn: 'root' })
 export class StrapiClient {
   private readonly http = inject(HttpClient);
@@ -25,6 +25,16 @@ export class StrapiClient {
 
   one<T>(path: string, query?: StrapiQuery): Observable<T> {
     return this.get<StrapiOne<T>>(path, query).pipe(map((response) => response.data));
+  }
+
+  post<T>(path: string, body: unknown): Observable<T> {
+    const url = `${this.config.apiUrl}/${path.split('/').map(encodeURIComponent).join('/')}`;
+    // Never automatically retry a write; checkout retains its idempotency key.
+    return this.http.post<StrapiOne<T>>(url, body, { withCredentials: false }).pipe(
+      timeout(REQUEST_TIMEOUT_MS),
+      map((response) => response.data),
+      catchError((error: unknown): Observable<never> => throwError(() => toApiError(error, true))),
+    );
   }
 
   private get<R>(path: string, query?: StrapiQuery): Observable<R> {

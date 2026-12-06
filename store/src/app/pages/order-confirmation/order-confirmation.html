@@ -29,6 +29,8 @@
               <h2 id="orderDeliveryTitle">Vos informations</h2>
               <dl class="order-info-list mb-0">
                 <dt>Nom</dt><dd>{{ order.customer.fullName }}</dd>
+                @if (order.fiscalId) { <dt>Matricule fiscal</dt><dd>{{ order.fiscalId }}</dd> }
+                @if (order.cin) { <dt>CIN</dt><dd>{{ order.cin }}</dd> }
                 <dt>Téléphone</dt><dd>{{ order.customer.phone }}</dd>
                 <dt>Adresse</dt><dd>{{ order.shipping.address }}, {{ order.shipping.city }}, {{ order.shipping.governorate }}</dd>
                 <dt>Remarque</dt><dd>{{ order.shipping.note || '—' }}</dd>
