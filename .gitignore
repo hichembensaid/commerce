@@ -51,3 +51,6 @@ model-dashbord-html/
 
 # History
 .history
+.historymigration/.token
+.migration-backup/
+migration/.token

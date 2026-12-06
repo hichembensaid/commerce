@@ -133,7 +133,7 @@ Strapi nécessite HTTPS pour les cookies sécurisés. Configurer dans `strapi/co
 
 ### Strapi (strapi/.env)
 ```
-HOST=0.0.0.0
+HOST=127.0.0.1
 PORT=1337
 DATABASE_CLIENT=sqlite
 DATABASE_FILENAME=.tmp/data.db
@@ -143,6 +143,45 @@ API_TOKEN_SALT=...
 TRANSFER_TOKEN_SALT=...
 ENCRYPTION_KEY=...
 ```
+
+### Protection du formulaire de contact
+
+Les protections applicatives sont actives sans cle externe :
+
+- Strapi limite les tentatives de contact a **5 par IP / 10 minutes** et
+  **100 au total / 10 minutes**, y compris les requetes refusees.
+- Les challenges anti-robot sont limites a **20 par IP / minute** et **300 au total / minute**.
+- Chaque envoi exige une preuve de travail SHA-256 signee par le serveur, liee a l'IP,
+  valable 5 minutes et utilisable une seule fois. Le navigateur la calcule automatiquement.
+  Ce mecanisme ralentit les robots ; il ne prouve pas qu'un visiteur est humain.
+- Champ piege anti-spam, JSON non compresse de **16 Kio maximum**, taille obligatoire
+  (les envois chunked directs sont refuses), maximum **16 requetes simultanees**
+  et delai de traitement de **10 secondes**. Les erreurs conservent la saisie du formulaire.
+- Nginx applique une limite supplementaire de **1 envoi / minute / IP**, avec une
+  tolerance de 2 envois rapproches, et borne les connexions et les delais.
+  Copier aussi les deux emplacements de contact dans le serveur HTTPS de production.
+
+**Perimetre obligatoire en production :**
+
+1. Servir la boutique en HTTPS (Web Crypto exige HTTPS ou localhost).
+2. Garder Strapi sur `127.0.0.1` et fermer le port 1337 au public dans le pare-feu.
+   Un ancien `HOST=0.0.0.0` dans l'environnement doit etre remplace.
+   En conteneurs, un reseau prive peut necessiter `HOST=0.0.0.0`, mais ne pas publier
+   le port Strapi et ne pas faire confiance aux en-tetes d'IP d'un client.
+3. Nginx doit ecraser `X-Real-IP`. Strapi n'accepte cet en-tete que d'un pair loopback.
+   Avec un CDN, configurer `set_real_ip_from` uniquement pour ses plages officielles
+   et son en-tete d'IP documente ; ne jamais faire confiance a toutes les IP.
+4. Activer la protection DDoS/WAF chez l'hebergeur ou un CDN et restreindre l'origine
+   aux adresses de ce proxy. Le code applicatif ne peut pas empecher une saturation
+   de la bande passante.
+5. Ces compteurs et les preuves consommees sont bornes et **locaux au processus**.
+   Un redemarrage les reinitialise. Garder un seul processus Strapi derriere ce Nginx ;
+   avant un deploiement multi-instance, utiliser un stockage partage atomique
+   pour les compteurs et les preuves consommees.
+
+Verifier `nginx -t` avant de recharger la configuration adaptee au serveur.
+Surveiller les reponses 429/408/413 et l'espace disque ; ajuster les plafonds apres
+observation du trafic reel, sans desactiver les controles.
 
 ### Admin (admin/.env)
 ```

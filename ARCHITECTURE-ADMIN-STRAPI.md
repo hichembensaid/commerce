@@ -21,6 +21,89 @@
 
 ## 1. Perimetre et architecture
 
+### Page d'accueil
+
+L'admin React propose **Page d'accueil** (`/home`) pour le Single Type Strapi
+**Home**. Le formulaire reprend les dix sections : termes populaires, introduction, diaporama,
+reassurance, banniere, categories et quatre selections de produits (Offres speciales,
+Produits populaires, Meilleures ventes et Produits speciaux). Les slides et engagements
+peuvent etre ajoutes, retires et reordonnes. Les selections reutilisent la
+recherche de produits du catalogue, sans creer de nouveau modele.
+
+Les lectures de gestion utilisent `GET /api/manage/home` et chargent le brouillon
+avec ses composants, medias et relations. `PUT /api/manage/home` enregistre
+uniquement le brouillon ; `POST /api/manage/home/publish` le publie explicitement.
+Le bouton **Enregistrer et publier** demande confirmation, puis enregistre
+la saisie avant de publier le brouillon. Les erreurs restent visibles et ne suppriment
+pas les modifications. Les contraintes obligatoires sont controlees par Strapi
+a la publication, afin de permettre les brouillons incomplets.
+
+L'upload envoie les images a la mediatheque native (`POST /api/upload`) et
+associe leurs identifiants numeriques aux composants. Retirer une image du
+formulaire ne supprime pas son fichier, qui peut etre partage avec un autre
+contenu. Les relations produits sont envoyees sous la forme
+`{ set: [documentId, ...] }`.
+La relation `flashProducts` alimente le carrousel **Offres speciales** du
+storefront ; sa selection utilise le meme composant que **Produits populaires**.
+Une selection vide masque le bloc. Aucun produit de demonstration n'est injecte.
+La relation `categories` permet de choisir les categories du bloc **Nos categories**
+avec recherche, pagination, cases a cocher et reorganisation. Les liens du
+storefront respectent les categories/sous-categories du catalogue ; seuls les
+elements actifs et publies dans une branche visible sont affiches. Une tuile
+**Promotions** vers `/promotions` est ajoutee automatiquement a la fin si au
+moins une categorie est visible. Sinon, tout le bloc est masque.
+La liste editoriale `popularTerms` reutilise le composant repetable `shared.button`
+(`label`, `link`). Le bloc **Termes populaires** permet la saisie, le retrait et
+la reorganisation des liens sous la recherche de l'accueil. Les liens internes
+comme `/boutique?cat=salon&sub=canapes` conservent leurs parametres et fragments.
+Une liste vide masque « Populaire : » et ses liens, sans masquer la recherche.
+La liste est initialement vide et suit le meme cycle brouillon/publication.
+
+`GET /api/home` reste public et sert uniquement la version publiee a Angular.
+Les routes de gestion exigent l'authentification et les droits Home ; elles
+ne sont pas ouvertes au role Public. Voir `strapi\README.md` pour les schemas,
+validations, droits et instructions de remplissage.
+
+### Parametres globaux cote boutique
+
+L'admin `/settings` gere le Single Type Setting. Angular lit `GET /api/setting`
+via ContentApi et partage les valeurs dans SiteSettingsService, charge au
+demarrage de l'application. Les composants d'identite, pied de page, contact,
+confirmation de commande et etat hors ligne utilisent les coordonnees configurees.
+Les logos, favicon, horaires, liens sociaux et informations de livraison ne
+dupliquent plus les valeurs commerciales en dur. Les champs vides sont masques,
+les erreurs sont affichees avec une nouvelle tentative dans le pied de page.
+
+SiteTitleStrategy et SiteSeoService appliquent le nom et les metadonnees par
+defaut, tout en conservant la priorite des metadonnees specifiques des pages et
+produits. La devise configuree remplace uniquement le suffixe visible ; les
+montants et le contrat de commande restent inchanges. Recharger la boutique
+apres modification dans l'admin. Home et les pages CMS restent des contenus
+editoriaux independants.
+
+### Messages de contact
+
+La boutique Angular (`http://localhost:4200/contact`) enregistre les demandes dans
+le type de contenu Strapi **Message**, sans brouillon/publication : nom, email,
+sujet, lien facultatif, texte et `isRead` (false par defaut).
+`POST /api/storefront/messages` est public, valide les champs et retourne seulement
+un accuse de reception. Aucun message ni statut de lecture n'est exposable par cette route.
+
+L'admin commerce propose **Messages** (`/messages`), avec une pagination serveur
+de 10 messages et un tri `createdAt:desc`, puis `id:desc` pour les dates identiques.
+La liste distingue **Non lu** et **Lu**. L'ouverture du detail enregistre la lecture
+via `PUT /api/messages/:documentId/read` ; charger la liste ne marque rien comme lu.
+Les routes de consultation et de lecture exigent les permissions Users & Permissions.
+Au demarrage, elles sont ajoutees aux roles non publics ayant deja le droit de consulter
+les commandes. Pour un autre role de gestion, activer `message.find`,
+`message.findOne` et `message.markRead` dans Strapi. Ne pas les accorder au role Public.
+Le formulaire confirme uniquement apres enregistrement et conserve la saisie en cas d'erreur.
+Le contact est protege avant le parsing du corps par des quotas par IP et globaux,
+un plafond de 16 Kio, un delai et une limite de concurrence. Un challenge signe
+`GET /api/storefront/messages/challenge` et une preuve de travail a usage unique
+sont obligatoires pour l'envoi ; le frontend les gere automatiquement.
+Voir `DEPLOYMENT.md` pour les quotas, les limites multi-instance et le perimetre DDoS.
+
 Le projet comporte deux applications independantes :
 
 - `admin` : interface de gestion commerce, en React et TypeScript.
@@ -139,10 +222,9 @@ code source. Aucun identifiant de connexion ni secret n'est fourni par ce guide.
 
 | Variable | Application | Fonction |
 | --- | --- | --- |
-| `STRAPI_API_TOKEN` | Admin, serveur Vite | Token serveur utilise par le proxy de developpement |
 | `VITE_API_URL` | Admin, navigateur | Origine optionnelle des appels API ; vide par defaut |
 | `CORS_ORIGIN` | Strapi | Origines autorisees separees par virgule |
-| `HOST`, `PORT` | Strapi | Ecoute HTTP ; valeurs par defaut `0.0.0.0`, `1337` |
+| `HOST`, `PORT` | Strapi | Ecoute HTTP ; valeurs par defaut `127.0.0.1`, `1337` ; fermer le port au public |
 | `APP_KEYS` | Strapi | Cles applicatives |
 | `ADMIN_JWT_SECRET` | Strapi | Secret de l'administration native |
 | `API_TOKEN_SALT` | Strapi | Configuration des tokens API |
@@ -157,9 +239,9 @@ dans `strapi\config\admin.ts`. Verifier aussi les variables exigees par les plug
 Les configurations MySQL/PostgreSQL ne garantissent pas que les pilotes necessaires sont
 installes : verifier les dependances avant de changer de moteur.
 
-`admin\.env.local` peut contenir le token local ; il est ignore par `admin\.gitignore`.
-Seules les variables prefixees `VITE_` sont destinees au navigateur. Ne jamais renommer
-`STRAPI_API_TOKEN` en une variable `VITE_*`.
+`admin\.env.local` est ignore par `admin\.gitignore`. Un ancien `STRAPI_API_TOKEN`
+peut y subsister, mais le proxy ne l'utilise plus. Seules les variables prefixees
+`VITE_` sont destinees au navigateur ; ne jamais y placer de secret.
 
 `VITE_API_URL` contourne le proxy pour les appels API si une autre origine est fournie.
 Il ne modifie pas actuellement `resolveImage`, qui laisse les URLs `/uploads/...` relatives
@@ -172,10 +254,10 @@ a l'origine du navigateur. Une configuration multi-origines doit donc traiter au
 `admin\src\api.ts` utilise :
 
 1. `POST /api/auth/local` avec `identifier` et `password`.
-2. Stockage du JWT retourne dans `sessionStorage`, cle `atelier-admin-jwt`.
-3. `GET /api/users/me` pour restaurer la session au chargement.
+2. Conservation du JWT uniquement en memoire.
+3. `POST /api/auth/refresh`, puis `GET /api/users/me` pour restaurer la session.
 4. En-tete Bearer sur les appels navigateur lorsqu'un JWT est present.
-5. Deconnexion locale par suppression de ce JWT et remise a zero de l'etat React.
+5. `POST /api/auth/logout`, puis suppression du JWT et remise a zero de l'etat React.
 
 Il faut un utilisateur du plugin **Users & Permissions**. Un compte super-admin natif
 Strapi n'est pas interchangeable avec ce compte, meme si le texte du formulaire laisse
@@ -183,9 +265,12 @@ actuellement entendre une connexion avec un compte d'administration Strapi.
 
 ### Particularite importante du proxy
 
-En developpement, le serveur Vite charge `STRAPI_API_TOKEN` et remplace l'en-tete
-Authorization sur les requetes `/api/*`, sauf `/api/auth/*` et `/api/users/me`.
-Ce comportement est desactive en production (build/preview).
+Le proxy Vite transmet l'en-tete Authorization de l'utilisateur sans le remplacer
+par un token API partage. Strapi applique ainsi les permissions de son role.
+Les lectures de gestion des pages utilisent `/api/manage/pages` et
+`/api/manage/pages/:id`, avec la permission `api::page.page.update`.
+Elles incluent les pages masquees. Les lectures publiques `/api/pages` et
+`/api/pages/:id` ne renvoient que les pages actives.
 
 Ne pas exposer ce serveur Vite sur un reseau non fiable. Pour la production, utiliser
 un reverse proxy (Nginx) qui transmet le header Authorization du navigateur vers Strapi.
@@ -194,8 +279,9 @@ un reverse proxy (Nginx) qui transmet le header Authorization du navigateur vers
 
 Users & Permissions est configure avec `jwtManagement: 'refresh'` et des sessions
 `httpOnly`. Les cookies de session sont envoyes automatiquement avec `credentials: 'include'`
-sur toutes les requetes API. Le renouvellement du JWT est gere automatiquement par Strapi
-via les cookies. Une erreur 401 efface le token et la session locale.
+sur toutes les requetes API. Sur une erreur 401, l'admin renouvelle le JWT via
+`/api/auth/refresh` puis rejoue la requete une fois. Si le renouvellement echoue,
+la session locale est effacee.
 
 ## 4. Organisation du code
 
@@ -427,6 +513,29 @@ La colonne identifiant a ete retiree.
 ### Commandes : edition sans manipulation obligatoire de JSON
 
 Sections : commande, client/adresse, livraison, articles, montants et historique.
+
+Un bouton « Telecharger le bon de livraison (PDF) » est disponible en bas des
+fiches de consultation et de modification d'une commande existante. Le PDF A4
+est genere localement avec jsPDF et jsPDF-AutoTable, charges a la demande :
+aucune donnee client n'est transmise a un service externe et aucune route publique
+de commande n'est ajoutee. Il utilise la commande enregistree et les coordonnees
+de boutique relues depuis les parametres. Enregistrer les modifications avant
+de generer un nouveau bon.
+
+Le bon contient reference, date de commande, destinataire, telephone, adresse,
+remarque, articles, quantites, prix et montants, avec pagination et emplacements
+de date/signatures. Les champs absents ne sont pas inventes ; les anciens prix
+`price` en dinars et les nouveaux `priceCents` sont pris en charge. Une commande
+sans articles ou une erreur de chargement des parametres bloque la generation
+et affiche une erreur. Ce document n'est ni une facture ni une preuve de paiement.
+
+Les commandes possedent deux champs Strapi facultatifs : `fiscalId` (matricule
+fiscal, 30 caracteres maximum) et `cin` (chaine de 8 chiffres, zeros initiaux
+conserves). Ils peuvent etre saisis au checkout ou completes/corriges dans
+l'admin. Laisser les champs vides les enregistre a `null` ; les commandes
+existantes n'ont pas besoin d'etre migrees. La consultation et le bon PDF affichent
+les identifiants seulement lorsqu'ils sont renseignes. Enregistrer une correction
+avant de telecharger le PDF afin qu'il utilise les valeurs enregistrees.
 
 `StructuredOrderField` transforme les objets JSON en champs visibles et garde un mode
 avance JSON repliable. L'editeur recursif :
@@ -698,8 +807,8 @@ npm run start
 
 `admin:build` execute `tsc -b` puis `vite build`.
 `strapi:start` sert l'application preparee pour la production ; construire avant.
-Le preview Vite sert le build statique mais ne configure pas le proxy de developpement
-avec injection de token. Ce n'est pas une solution de deploiement de l'API.
+Le preview Vite sert le build statique mais ne configure pas le proxy API de
+developpement. Ce n'est pas une solution de deploiement de l'API.
 
 Aucun script `test` ni suite automatisee dediee a l'admin commerce n'est defini dans les
 manifestes actuels. Des verifications ponctuelles ont couvert creation/modification de
@@ -753,7 +862,7 @@ comme point d'edition.
 | 500 mais contenu disparu/enregistre | Lire le message de nettoyage ; verifier base et disque avant de reessayer |
 | Photo affichee en local mais pas en production | Proxy `/uploads`, origine, volume persistant et URL stockee |
 | Login refuse avec compte Strapi admin | Utiliser un compte Users & Permissions |
-| 403 upload/CRUD | Permissions du JWT ou du token injecte par Vite |
+| 403 upload/CRUD | Permissions du role Users & Permissions de l'utilisateur connecte |
 | Produit modifie invisible sur boutique | Version publiee non mise a jour |
 
 ## 11. Limites et evolution
@@ -761,7 +870,7 @@ comme point d'edition.
 ### Avant un deploiement
 
 1. Definir l'autorisation serveur et supprimer la dependance a un token privilegie
-   injecte par le serveur de developpement. (FAIT: token desactive en production)
+   injecte par le serveur de developpement. (FAIT : injection retiree du proxy Vite)
 2. Configurer HTTPS, CORS, rate limiting et reverse proxy `/api` et `/uploads`. (FAIT: nginx.conf + DEPLOYMENT.md)
 3. Definir publication, devise et precision monetaire.
 4. Mettre les uploads et la base sur un stockage persistant, avec sauvegarde/restauration.
