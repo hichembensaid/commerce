@@ -37,6 +37,6 @@ export class CatalogApi {
   }
 
   categories(): Observable<Category[]> {
-    return this.client.list<StrapiCategory>('categories', { pageSize: 100 }).pipe(map((page) => mapCategories(page.items)));
+    return this.client.one<StrapiCategory[]>('storefront/categories').pipe(map(mapCategories));
   }
 }

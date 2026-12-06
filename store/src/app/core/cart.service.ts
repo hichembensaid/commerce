@@ -6,6 +6,7 @@ export interface CartItem {
   /** Prix unitaire en centimes. */
   price: number;
   image: string;
+  url?: string;
   quantity: number;
 }
 
@@ -44,8 +45,9 @@ function isValid(item: unknown): item is CartItem {
     Number.isInteger(i.quantity) &&
     i.quantity > 0 &&
     i.quantity <= MAX_QUANTITY &&
+    (i.url === undefined || (typeof i.url === 'string' && /^\/(?!\/)[^\\]*$/.test(i.url))) &&
     typeof i.image === 'string' &&
-    /^assets\/img\/product\/[\w.-]+$/.test(i.image)
+    /^(?:assets\/img\/(?:product|core-img)\/[\w.-]+|\/uploads\/[^\s]+|https?:\/\/[^\s]+)$/.test(i.image)
   );
 }
 

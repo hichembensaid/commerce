@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, model, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORIES } from '../../data/categories';
+import { CategoriesService } from '../../core/data/categories.service';
 import { ThemeService } from '../../core/theme.service';
+import { categoryPath } from '../../core/storefront-paths';
 
 @Component({
   selector: 'app-sidenav',
@@ -14,8 +15,15 @@ export class Sidenav {
   readonly open = model(false);
 
   protected readonly theme = inject(ThemeService);
-  protected readonly categories = CATEGORIES;
+  protected readonly categoryData = inject(CategoriesService);
   protected readonly expanded = signal<string | null>(null);
+  protected readonly categoryPath = categoryPath;
+
+  constructor() {
+    effect(() => {
+      if (this.open()) untracked(() => this.categoryData.load());
+    });
+  }
 
   protected close(): void {
     this.open.set(false);

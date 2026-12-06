@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService, formatCents } from '../../core/cart.service';
+import { PageVisibilityService } from '../../core/data/page-visibility.service';
 
 const GOVERNORATES = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'La Manouba', 'Médenine', 'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'];
 
@@ -14,6 +15,7 @@ const GOVERNORATES = ['Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafs
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Checkout {
+  protected readonly pageLinks = inject(PageVisibilityService);
   protected readonly cart = inject(CartService);
   private readonly router = inject(Router);
 

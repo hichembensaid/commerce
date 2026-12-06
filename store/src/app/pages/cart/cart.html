@@ -10,7 +10,7 @@
                 <tr>
                   <th scope="row"><button class="remove-product" type="button" [attr.aria-label]="'Retirer ' + item.name" (click)="cart.remove(item.id)"><i class="ti ti-x" aria-hidden="true"></i></button></th>
                   <td><img class="rounded" [src]="item.image" [alt]="item.name"></td>
-                  <td><a class="product-title" routerLink="/produit">{{ item.name }}<span class="mt-1">{{ format(item.price) }} × {{ item.quantity }}</span></a></td>
+                  <td><a class="product-title" [routerLink]="item.url ?? '/produit'">{{ item.name }}<span class="mt-1">{{ format(item.price) }} × {{ item.quantity }}</span></a></td>
                   <td>
                     <div class="quantity">
                       <label class="visually-hidden" [for]="'cart-quantity-' + item.id">Quantité : {{ item.name }}</label>

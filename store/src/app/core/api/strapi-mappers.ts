@@ -13,8 +13,9 @@ import {
 export interface StaticPage {
   slug: string;
   title: string;
-  /** HTML/texte riche issu de Strapi : à afficher via la sanitisation Angular (jamais bypassSecurityTrust). */
-  content: string;
+  content: StrapiBlockNode[];
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export interface SiteSettings {
@@ -147,7 +148,10 @@ export function mapBlog(entry: StrapiBlog, origin = ''): BlogArticle & { slug: s
 }
 
 export function mapPage(entry: StrapiPageEntry): StaticPage {
-  return { slug: entry.slug, title: entry.title, content: entry.content ?? '' };
+  return {
+    slug: entry.slug, title: entry.title, content: entry.content ?? [],
+    metaTitle: entry.metaTitle ?? undefined, metaDescription: entry.metaDescription ?? undefined,
+  };
 }
 
 export function mapSettings(entry: StrapiSetting): SiteSettings {

@@ -28,7 +28,7 @@ export class ProductCardGrid {
   }
 
   protected addToCart(): void {
-    const { id, title, image, price } = this.product();
-    this.cart.add({ id, name: title, image, price: Math.round(priceValue(price) * 100) });
+    const { id, title, image, price, priceCents, url } = this.product();
+    this.cart.add({ id, name: title, image, url, price: priceCents ?? Math.round(priceValue(price) * 100) });
   }
 }

@@ -17,11 +17,11 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
     title: 'Conditions générales de vente',
     updated: '30 novembre 2026',
     intro:
-      "Les présentes conditions générales de vente régissent toute commande passée sur le site de L'art du meuble. En validant le formulaire de commande, le client reconnaît les avoir lues et acceptées.",
+      "Les présentes conditions générales de vente régissent toute commande passée sur le site de L'Art du Meuble Office. En validant le formulaire de commande, le client reconnaît les avoir lues et acceptées.",
     sections: [
-      { h: '1. Vendeur', p: ["L'art du meuble, Avenue Farhat Hached (près ISET Radès, café Bir Tarraz), Radès 2040, Tunisie. Téléphone : {tel}. Email : {mail}. Identité légale complète : voir les {link:/mentions-legales|mentions légales}."] },
+      { h: '1. Vendeur', p: ["L'Art du Meuble Office, Avenue Farhat Hached (près ISET Radès, café Bir Tarraz), Radès 2040, Tunisie. Téléphone : {tel}. Email : {mail}. Identité légale complète : voir les {link:/mentions-legales|mentions légales}."] },
       { h: '2. Produits', p: ["Les produits proposés sont ceux présentés sur le site, dans la limite des stocks disponibles. Les photographies sont les plus fidèles possible, mais les couleurs, les teintes du bois et les finitions peuvent légèrement varier selon l'écran et la fabrication. Les dimensions indiquées sont données à titre indicatif."] },
-      { h: '3. Prix', p: ["Les prix sont indiqués en dinars tunisiens (DT), toutes taxes comprises. Les frais de livraison ne sont pas inclus dans le prix des produits : ils sont communiqués au client lors de l'appel de confirmation, avant toute livraison. L'art du meuble se réserve le droit de modifier ses prix à tout moment ; le prix applicable est celui confirmé au client lors de l'appel."] },
+      { h: '3. Prix', p: ["Les prix sont indiqués en dinars tunisiens (DT), toutes taxes comprises. Les frais de livraison ne sont pas inclus dans le prix des produits : ils sont communiqués au client lors de l'appel de confirmation, avant toute livraison. L'Art du Meuble Office se réserve le droit de modifier ses prix à tout moment ; le prix applicable est celui confirmé au client lors de l'appel."] },
       {
         h: '4. Commande',
         p: [
@@ -113,7 +113,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         h: 'Éditeur du site',
         ul: [
-          "Nom commercial : L'art du meuble",
+          "Nom commercial : L'Art du Meuble Office",
           'Raison sociale et forme juridique : {todo}',
           'Adresse : Avenue Farhat Hached (près ISET Radès, café Bir Tarraz), Radès 2040, Tunisie',
           'Téléphone : {tel}',
@@ -124,7 +124,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
         ],
       },
       { h: 'Hébergeur', p: ["Nom, adresse et contact de l'hébergeur : {todo}"] },
-      { h: 'Propriété intellectuelle', p: ["Les textes, photographies, logos et éléments graphiques du site sont la propriété de L'art du meuble ou utilisés avec l'autorisation de leurs titulaires. Toute reproduction ou réutilisation sans accord écrit préalable est interdite."] },
+      { h: 'Propriété intellectuelle', p: ["Les textes, photographies, logos et éléments graphiques du site sont la propriété de L'Art du Meuble Office ou utilisés avec l'autorisation de leurs titulaires. Toute reproduction ou réutilisation sans accord écrit préalable est interdite."] },
       { h: 'Cookies et stockage local', p: ["Le site n'utilise pas de cookies publicitaires ni d'outils de suivi. Il enregistre uniquement dans votre navigateur le contenu de votre panier et le thème (clair ou sombre) pour votre confort. Ces données restent sur votre appareil."] },
       { h: 'Données personnelles', p: ['Voir la {link:/confidentialite|politique de confidentialité}.'] },
       { h: 'Responsabilité', p: ["Nous veillons à l'exactitude des informations du site, sans pouvoir garantir l'absence d'erreur ou d'indisponibilité temporaire. Les prix et la disponibilité des produits sont confirmés lors de l'appel de validation de la commande."] },
@@ -135,7 +135,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
     updated: '30 novembre 2026',
     intro: "Cette politique explique quelles données nous collectons lorsque vous passez commande ou nous contactez, et comment nous les utilisons.",
     sections: [
-      { h: 'Responsable du traitement', p: ["L'art du meuble, Avenue Farhat Hached, Radès 2040, Tunisie. {mail} · {tel}."] },
+      { h: 'Responsable du traitement', p: ["L'Art du Meuble Office, Avenue Farhat Hached, Radès 2040, Tunisie. {mail} · {tel}."] },
       {
         h: 'Données collectées',
         p: ["Il n'y a pas de compte client. Nous collectons uniquement ce que vous saisissez :"],

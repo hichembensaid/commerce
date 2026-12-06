@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '../../core/cart.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 import { Breadcrumb, Crumb } from '../../shared/breadcrumb/breadcrumb';
+import { PageVisibilityService } from '../../core/data/page-visibility.service';
 
 export interface HeaderConfig {
   title: string;
@@ -19,6 +20,7 @@ export interface HeaderConfig {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
+  protected readonly pageLinks = inject(PageVisibilityService);
   /** Sans configuration : en-tête « logo » de l'accueil. */
   readonly config = input<HeaderConfig | null>(null);
   protected readonly cart = inject(CartService);

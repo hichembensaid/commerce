@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type Swiper from 'swiper';
 import type { SwiperOptions } from 'swiper/types';
 import { CartService, formatCents } from '../../core/cart.service';
 import { WishlistService } from '../../core/wishlist.service';
+import { ProductDetail } from '../../core/data/storefront.api';
 import { PRODUCTS } from '../../data/products';
 import { ProductCardGrid } from '../../shared/product-card-grid/product-card-grid';
 import { SwiperDirective } from '../../shared/swiper.directive';
+import { PageVisibilityService } from '../../core/data/page-visibility.service';
+import { VisiblePageHtml } from '../../shared/visible-page-html.directive';
 
-// Fiche statique : sera alimentée par un service lorsque les données seront dynamiques.
+// Conservé pour l'ancienne route /produit et les cartes de démonstration.
 const PRODUCT = {
   id: 'flower-ceramic-pots',
   name: 'Flower Ceramic Pots',
@@ -20,21 +23,43 @@ const PRODUCT = {
 
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, ProductCardGrid, SwiperDirective],
+  imports: [RouterLink, ProductCardGrid, SwiperDirective, VisiblePageHtml],
   templateUrl: './product.html',
   host: { style: 'display: block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Product {
+  protected readonly pageLinks = inject(PageVisibilityService);
+  readonly entry = input<ProductDetail>();
   private readonly cart = inject(CartService);
   protected readonly wishlist = inject(WishlistService);
 
-  protected readonly product = PRODUCT;
-  protected readonly priceLabel = formatCents(PRODUCT.price);
+  protected get product() {
+    const entry = this.entry();
+    return entry ? {
+      id: entry.id,
+      name: entry.title,
+      price: entry.priceCents ?? 0,
+      cartImage: entry.image,
+      gallery: entry.gallery,
+      video: '',
+    } : PRODUCT;
+  }
+  protected get priceLabel(): string {
+    return this.entry()?.priceCents === null ? 'Prix sur demande' : formatCents(this.product.price);
+  }
+  protected get available(): boolean {
+    return this.entry()?.available !== false && this.entry()?.priceCents !== null;
+  }
+  protected get maxQuantity(): number {
+    const entry = this.entry();
+    return entry && entry.stockStatus !== 'pre_order' && entry.stockQuantity !== null
+      ? Math.min(99, Math.max(1, entry.stockQuantity)) : 99;
+  }
   protected readonly quantity = signal(1);
   protected readonly status = signal('');
   protected readonly current = signal(1);
-  protected readonly related = [
+  private readonly demoRelated = [
     PRODUCTS.beachCap,
     PRODUCTS.woodenSofa,
     PRODUCTS.roofLamp,
@@ -42,6 +67,25 @@ export class Product {
     PRODUCTS.woodenChair,
     PRODUCTS.poloShirts,
   ];
+
+  protected get related() {
+    return this.entry()?.related ?? this.demoRelated;
+  }
+
+  constructor() {
+    effect(() => {
+      this.entry();
+      this.quantity.set(1);
+      this.current.set(1);
+      this.status.set('');
+    });
+    afterRenderEffect(() => {
+      if (this.entry()) {
+        this.gallery?.update();
+        this.gallery?.slideTo(0, 0);
+      }
+    });
+  }
 
   private gallery?: Swiper;
 
@@ -59,6 +103,7 @@ export class Product {
   protected readonly relatedOptions: SwiperOptions = {
     slidesPerView: 2,
     spaceBetween: 8,
+    observer: true,
     loop: true,
     speed: 800,
     autoplay: { delay: 3000, disableOnInteraction: false },
@@ -78,12 +123,19 @@ export class Product {
   }
 
   protected setQuantity(value: number): void {
-    this.quantity.set(Math.max(1, Math.min(99, Math.floor(value) || 1)));
+    this.quantity.set(Math.max(1, Math.min(this.maxQuantity, Math.floor(value) || 1)));
   }
 
   protected addToCart(event: Event): void {
     event.preventDefault();
-    this.cart.add({ id: PRODUCT.id, name: PRODUCT.name, price: PRODUCT.price, image: PRODUCT.cartImage }, this.quantity());
-    this.status.set(`${PRODUCT.name} ajouté au panier.`);
+    if (!this.available) {
+      this.status.set('Ce produit ne peut pas être ajouté au panier actuellement.');
+      return;
+    }
+    this.cart.add({
+      id: this.product.id, name: this.product.name, price: this.product.price,
+      image: this.product.cartImage, url: this.entry()?.url,
+    }, this.quantity());
+    this.status.set(`${this.product.name} ajouté au panier.`);
   }
 }

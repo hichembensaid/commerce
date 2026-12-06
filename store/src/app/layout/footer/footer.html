@@ -2,7 +2,7 @@
   <div class="container">
     <div class="site-footer-main">
       <div class="site-footer-intro">
-        <a class="site-footer-brand" routerLink="/" aria-label="L'art du meuble, accueil"><app-brand-logo /></a>
+        <a class="site-footer-brand" routerLink="/" aria-label="L'Art du Meuble Office, accueil"><app-brand-logo /></a>
         <p class="site-footer-tagline">Bien meubler, mieux vivre.</p>
         <p>Séjours, chambres à coucher, salles à manger, bureautique, cuisines et solutions de rangement en Tunisie.</p>
         <a class="site-footer-discover" routerLink="/boutique">Explorer la collection <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
@@ -32,14 +32,22 @@
           <li><i class="ti ti-clock" aria-hidden="true"></i><span>Lun–Sam, 9h00–18h00</span></li>
         </ul>
         <a class="site-footer-contact" routerLink="/contact"><i class="ti ti-message-circle" aria-hidden="true"></i>Nous écrire</a>
-        <a class="site-footer-support" routerLink="/aide">Centre d'aide <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+        @if (pageLinks.isVisible('/aide')) {
+          <a class="site-footer-support" routerLink="/aide">Centre d'aide <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+        }
       </div>
     </div>
     <div class="site-footer-bottom">
-      <p>&copy; {{ year }} L'art du meuble. Tous droits réservés.</p>
-      <nav aria-label="Informations légales">
+      <p>&copy; {{ year }} L'Art du Meuble Office. Tous droits réservés.</p>
+      <nav aria-label="Informations légales" [attr.aria-busy]="pageLinks.status() === 'loading'">
         @for (item of legalLinks; track item.path) {
-          <a [routerLink]="item.path">{{ item.label }}</a>
+          @if (pageLinks.isVisible(item.path)) {
+            <a [routerLink]="item.path">{{ item.label }}</a>
+          }
+        }
+        @if (pageLinks.status() === 'error') {
+          <span role="alert">Liens d'information indisponibles. {{ pageLinks.error()?.message }}</span>
+          <button type="button" class="btn btn-link" (click)="pageLinks.refresh()">Réessayer</button>
         }
       </nav>
     </div>

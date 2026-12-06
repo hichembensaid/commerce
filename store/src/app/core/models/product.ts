@@ -15,4 +15,7 @@ export interface Product {
   countdown?: string;
   category?: string;
   subcategory?: string;
+  url?: string;
+  priceCents?: number | null;
+  available?: boolean;
 }

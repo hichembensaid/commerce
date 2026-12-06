@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@an
 import { filter, map } from 'rxjs';
 import { FilterPanel } from './core/filter-panel';
 import { ThemeService } from './core/theme.service';
+import { StorefrontRouteData } from './core/storefront-resolver';
 import { ConnectionStatus } from './layout/connection-status/connection-status';
 import { Footer } from './layout/footer/footer';
 import { Header, HeaderConfig } from './layout/header/header';
@@ -39,7 +40,8 @@ export class App {
     let current: ActivatedRouteSnapshot | null = route;
     let config: HeaderConfig | null = null;
     while (current) {
-      config = (current.data['header'] as HeaderConfig | undefined) ?? config;
+      const storefront = current.data['storefront'] as StorefrontRouteData | undefined;
+      config = storefront?.header ?? (current.data['header'] as HeaderConfig | undefined) ?? config;
       current = current.firstChild;
     }
     return config;

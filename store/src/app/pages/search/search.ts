@@ -30,7 +30,7 @@ export class Search {
 
   constructor() {
     effect(() => {
-      this.title.setTitle(this.term() ? `Recherche : ${this.term()} | L'Art du Meuble` : "Recherche | L'Art du Meuble");
+      this.title.setTitle(this.term() ? `Recherche : ${this.term()} | L'Art du Meuble Office` : "Recherche | L'Art du Meuble Office");
     });
   }
 }

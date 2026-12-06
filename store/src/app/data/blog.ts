@@ -1,7 +1,7 @@
 import { BlogArticle, BlogCategory, BlogPost } from '../core/models/blog';
 
 export const BLOG_POSTS: BlogPost[] = [
-  { category: 'Review', title: "The 5 best reviews in L'art du meuble", grid: { image: '18.jpg', author: 'Yasin', minutes: 2 }, list: { image: '12.jpg', author: 'Suha', minutes: 2 } },
+  { category: 'Review', title: "The 5 best reviews in L'Art du Meuble Office", grid: { image: '18.jpg', author: 'Yasin', minutes: 2 }, list: { image: '12.jpg', author: 'Suha', minutes: 2 } },
   { category: 'Shopping', title: 'The best deals of this week', grid: { image: '19.jpg', author: 'Admin', minutes: 8 }, list: { image: '13.jpg', author: 'Suha', minutes: 4 } },
   { category: 'Tips', title: '5 tips for buy original products', grid: { image: '20.jpg', author: 'Niloy', minutes: 5 }, list: { image: '14.jpg', author: 'Suha', minutes: 7 } },
   { category: 'Offer', title: 'Mega Deals: Up to 75% discount', grid: { image: '21.jpg', author: 'Dolly', minutes: 1 }, list: { image: '15.jpg', author: 'Suha', minutes: 8 } },

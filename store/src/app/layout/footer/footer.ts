@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
+import { PageVisibilityService } from '../../core/data/page-visibility.service';
 
 @Component({
   selector: 'app-footer',
@@ -10,6 +11,7 @@ import { BrandLogo } from '../../shared/brand-logo/brand-logo';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {
+  protected readonly pageLinks = inject(PageVisibilityService);
   protected readonly year = new Date().getFullYear();
 
   protected readonly universes = [

@@ -4,7 +4,7 @@
     <div class="sidenav-profile">
       <div class="user-profile"><img src="assets/img/core-img/logo_medium.png" alt=""></div>
       <div class="user-info">
-        <h5 class="user-name mb-1 text-white">L'art du meuble</h5>
+        <h5 class="user-name mb-1 text-white">L'Art du Meuble Office</h5>
         <div class="sidenav-theme-toggle">
           <div class="form-check form-switch dark-mode-switch">
             <input class="form-check-input" type="checkbox" id="darkSwitch" [checked]="theme.isDark()" (change)="onThemeChange($event)">
@@ -13,15 +13,27 @@
         </div>
       </div>
     </div>
-    <ul class="sidenav-nav ps-0">
-      @for (category of categories; track category.slug) {
-        <li class="suha-dropdown-menu"><a routerLink="/boutique" [queryParams]="{ cat: category.slug }" (click)="close()"><i class="ti" [class]="category.icon" aria-hidden="true"></i>{{ category.label }}</a>
-          <ul [style.display]="expanded() === category.slug ? 'block' : 'none'">
+    <div aria-live="polite" [attr.aria-busy]="categoryData.status() === 'loading'">
+      @if (categoryData.status() === 'loading') {
+        <p class="text-white" role="status">Chargement des catégories...</p>
+      } @else if (categoryData.status() === 'error') {
+        <p class="text-white" role="alert">{{ categoryData.error()?.message }}</p>
+        <button class="btn btn-outline-light btn-sm mb-3" type="button" (click)="categoryData.reload()">Réessayer</button>
+      } @else if (categoryData.status() === 'success' && !categoryData.categories().length) {
+        <p class="text-white" role="status">Aucune catégorie disponible pour le moment.</p>
+      }
+    </div>
+    <ul class="sidenav-nav ps-0" aria-label="Catégories">
+      @for (category of categoryData.categories(); track category.slug) {
+        <li class="suha-dropdown-menu"><a [routerLink]="categoryPath(category.slug)" (click)="close()"><i class="ti" [class]="category.icon" aria-hidden="true"></i>{{ category.label }}</a>
+          @if (category.subs.length) {
+          <ul [id]="'sidenav-subs-' + category.slug" [style.display]="expanded() === category.slug ? 'block' : 'none'">
             @for (sub of category.subs; track sub.slug) {
-              <li><a routerLink="/boutique" [queryParams]="{ cat: category.slug, sub: sub.slug }" (click)="close()">{{ sub.label }}</a></li>
+              <li><a [routerLink]="categoryPath(category.slug, sub.slug)" (click)="close()">{{ sub.label }}</a></li>
             }
           </ul>
-          <div class="dropdown-trigger-btn" [class.active]="expanded() === category.slug" role="button" tabindex="0" [attr.aria-expanded]="expanded() === category.slug" [attr.aria-label]="'Sous-catégories de ' + category.label" (click)="toggleCategory(category.slug)" (keydown.enter)="toggleCategory(category.slug)" (keydown.space)="toggleCategory(category.slug); $event.preventDefault()"><i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+          <div class="dropdown-trigger-btn" [class.active]="expanded() === category.slug" role="button" tabindex="0" [attr.aria-controls]="'sidenav-subs-' + category.slug" [attr.aria-expanded]="expanded() === category.slug" [attr.aria-label]="'Sous-catégories de ' + category.label" (click)="toggleCategory(category.slug)" (keydown.enter)="toggleCategory(category.slug)" (keydown.space)="toggleCategory(category.slug); $event.preventDefault()"><i class="ti ti-chevron-down" aria-hidden="true"></i></div>
+          }
         </li>
       }
       <li><a routerLink="/boutique" (click)="close()"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Tous les produits</a></li>

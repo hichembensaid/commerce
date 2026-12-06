@@ -12,6 +12,10 @@ export class ContentApi {
     return this.client.one<StrapiPageEntry>(`pages/${slug}`).pipe(map(mapPage));
   }
 
+  pageSlugs(): Observable<string[]> {
+    return this.client.one<string[]>('pages/navigation');
+  }
+
   settings(): Observable<SiteSettings> {
     return this.client.one<StrapiSetting>('setting').pipe(map(mapSettings));
   }

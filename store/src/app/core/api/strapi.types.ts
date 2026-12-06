@@ -44,6 +44,7 @@ export interface StrapiProduct extends StrapiEntity {
   images?: string[] | null;
   tags?: string[] | null;
   stockStatus?: 'in_stock' | 'out_of_stock' | 'pre_order';
+  stockQuantity?: number | null;
   isActive?: boolean | null;
   priceCents?: number | null;
   originalPriceCents?: number | null;
@@ -53,9 +54,25 @@ export interface StrapiProduct extends StrapiEntity {
   stock?: { soldPercent?: number | null; progressClass?: string | null } | null;
   promotion?: { badge?: string | null; badgeClass?: string | null } | null;
   categories?: StrapiCategory[] | null;
+  relatedProducts?: StrapiProduct[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
 }
 
-export type StrapiBlockNode = { type: string; text?: string; children?: StrapiBlockNode[]; level?: number; format?: string };
+export type StrapiBlockNode = {
+  type: string;
+  text?: string;
+  children?: StrapiBlockNode[];
+  level?: number;
+  format?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  strikethrough?: boolean;
+  code?: boolean;
+  url?: string;
+  image?: { url?: string; alternativeText?: string | null; caption?: string | null; width?: number; height?: number };
+};
 
 export interface StrapiBlog extends StrapiEntity {
   slug: string;
@@ -78,7 +95,7 @@ export interface StrapiBlogCategory extends StrapiEntity {
 export interface StrapiPageEntry extends StrapiEntity {
   slug: string;
   title: string;
-  content?: string | null;
+  content?: StrapiBlockNode[] | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
 }

@@ -13,7 +13,7 @@ export class Contact {
   protected readonly topics = [
     { value: 'order', label: 'Commande et livraison' },
     { value: 'account', label: 'Compte et profil' },
-    { value: 'seller', label: 'Vendre sur L\'art du meuble' },
+    { value: 'seller', label: 'Vendre sur L\'Art du Meuble Office' },
     { value: 'payment', label: 'Paiement et remboursements' },
     { value: 'other', label: 'Autre chose' },
   ];

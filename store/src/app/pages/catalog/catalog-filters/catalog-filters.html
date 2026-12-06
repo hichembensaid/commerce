@@ -20,7 +20,6 @@
               <li>
                 <label class="filter-category"><input type="radio" name="cat" [value]="category.slug" [checked]="draft().cat === category.slug" (change)="selectCategory(category.slug)"><i class="ti" [class]="category.icon" aria-hidden="true"></i><span>{{ category.label }}</span></label>
                 <div class="filter-subs" [hidden]="draft().cat !== category.slug">
-                  <p class="filter-subs-title">Sous-catégories</p>
                   <div class="filter-chips">
                     @for (sub of category.subs; track sub.slug) {
                       <label class="filter-chip"><input type="checkbox" name="sub" [value]="sub.slug" [checked]="draft().sub.includes(sub.slug)" (change)="toggleSub(sub.slug)"><span>{{ sub.label }}</span></label>

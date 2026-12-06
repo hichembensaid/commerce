@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from './api-error';
 import { buildParams } from './strapi-query';
 import { StrapiClient } from './strapi-client';
-import { formatPrice, mapBlocks, mapCategories, mapProduct, mapSettings, mediaUrl } from './strapi-mappers';
+import { formatPrice, mapBlocks, mapCategories, mapPage, mapProduct, mapSettings, mediaUrl } from './strapi-mappers';
 import { StrapiCategory, StrapiProduct } from './strapi.types';
+import { ContentApi } from '../data/content.api';
 
 describe('buildParams', () => {
   it('encode pagination, tri, recherche et paramètres du projet', () => {
@@ -63,6 +64,12 @@ describe('mappers', () => {
     const settings = mapSettings({ id: 1, documentId: 's', facebookUrl: 'javascript:alert(1)', instagramUrl: 'https://instagram.com/x' });
     expect(settings.socials).toEqual([{ label: 'Instagram', url: 'https://instagram.com/x' }]);
   });
+
+  it('conserve les blocs des pages sans perdre la mise en forme', () => {
+    const content = [{ type: 'heading', level: 2, children: [{ type: 'text', text: 'Titre', bold: true }] }];
+    expect(mapPage({ id: 1, documentId: 'p', slug: 'a-propos', title: 'A propos', content }).content).toBe(content);
+    expect(mapPage({ id: 1, documentId: 'p', slug: 'vide', title: 'Vide' }).content).toEqual([]);
+  });
 });
 
 describe('StrapiClient', () => {
@@ -70,6 +77,32 @@ describe('StrapiClient', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     return { client: TestBed.inject(StrapiClient), http: TestBed.inject(HttpTestingController) };
   };
+
+  it('charge les slugs de navigation sans contenu ni authentification', () => {
+    const { http } = setup();
+    let result: unknown;
+    TestBed.inject(ContentApi).pageSlugs().subscribe(slugs => result = slugs);
+    const request = http.expectOne('/api/pages/navigation');
+    expect(request.request.withCredentials).toBe(false);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush({ data: ['a-propos', 'cgv'] });
+    expect(result).toEqual(['a-propos', 'cgv']);
+  });
+
+  it('charge une page et ses blocs par slug depuis la lecture publique', () => {
+    const { http } = setup();
+    let result: unknown;
+    TestBed.inject(ContentApi).page('a-propos').subscribe(page => result = page);
+    const request = http.expectOne('/api/pages/a-propos');
+    expect(request.request.withCredentials).toBe(false);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    const content = [{ type: 'paragraph', children: [{ type: 'text', text: 'Texte API', bold: true }] }];
+    request.flush({ data: {
+      id: 1, documentId: 'page', slug: 'a-propos', title: 'À propos', content,
+      metaTitle: 'Titre SEO', metaDescription: 'Description SEO',
+    } });
+    expect(result).toEqual({ slug: 'a-propos', title: 'À propos', content, metaTitle: 'Titre SEO', metaDescription: 'Description SEO' });
+  });
 
   it('renvoie une page et n\'envoie ni cookie ni Authorization', () => {
     const { client, http } = setup();

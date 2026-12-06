@@ -98,7 +98,7 @@ export class Catalog {
 
   constructor() {
     effect(() => {
-      this.title.setTitle(this.flash ? "Ventes flash | L'Art du Meuble" : `${this.hero().title} | L'Art du Meuble`);
+      this.title.setTitle(this.flash ? "Ventes flash | L'Art du Meuble Office" : `${this.hero().title} | L'Art du Meuble Office`);
     });
     // Ferme le panneau mobile quand l'URL change, et à la fermeture de la page.
     effect(() => {

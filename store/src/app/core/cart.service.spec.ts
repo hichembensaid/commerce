@@ -22,4 +22,12 @@ describe('CartService', () => {
     cart.remove('test-item');
     expect(cart.count()).toBe(before);
   });
+
+  it('restores product images received from Strapi after reloading the service', () => {
+    cart.add({ id: 'real-product', name: 'Meuble', image: '/uploads/product/meuble.jpg', price: 180000, url: '/salons/meuble' });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    expect(TestBed.inject(CartService).items().find((item) => item.id === 'real-product'))
+      .toMatchObject({ image: '/uploads/product/meuble.jpg', price: 180000, quantity: 1, url: '/salons/meuble' });
+  });
 });
