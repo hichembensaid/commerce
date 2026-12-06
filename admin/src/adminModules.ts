@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { LayoutDashboard, PackageOpen, Shapes, ClipboardList, Newspaper, Tags, FileText, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, PackageOpen, Shapes, ClipboardList, Newspaper, Tags, FileText, Mail, House, Settings as SettingsIcon } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import Categories from './pages/Categories';
@@ -8,12 +8,14 @@ import Blogs from './pages/Blogs';
 import BlogCategories from './pages/BlogCategories';
 import Pages from './pages/Pages';
 import SettingsPage from './pages/Settings';
+import Messages from './pages/Messages';
+import HomePage from './pages/Home';
 
-export type AdminModuleKey = 'overview' | 'products' | 'categories' | 'orders' | 'blogs' | 'blog-categories' | 'pages' | 'settings';
+export type AdminModuleKey = 'overview' | 'products' | 'categories' | 'orders' | 'messages' | 'blogs' | 'blog-categories' | 'pages' | 'home' | 'settings';
 
 export type AdminModule = {
   key: AdminModuleKey;
-  path: '/' | '/products' | '/categories' | '/orders' | '/blogs' | '/blog-categories' | '/pages' | '/settings';
+  path: '/' | '/products' | '/categories' | '/orders' | '/messages' | '/blogs' | '/blog-categories' | '/pages' | '/home' | '/settings';
   label: string;
   icon: typeof LayoutDashboard;
   Component: ComponentType;
@@ -24,9 +26,11 @@ export const adminModules: AdminModule[] = [
   { key: 'products', path: '/products', label: 'Produits', icon: PackageOpen, Component: Products },
   { key: 'categories', path: '/categories', label: 'Catégories', icon: Shapes, Component: Categories },
   { key: 'orders', path: '/orders', label: 'Commandes', icon: ClipboardList, Component: Orders },
+  { key: 'messages', path: '/messages', label: 'Messages', icon: Mail, Component: Messages },
   { key: 'blogs', path: '/blogs', label: 'Blog', icon: Newspaper, Component: Blogs },
   { key: 'blog-categories', path: '/blog-categories', label: 'Catégories blog', icon: Tags, Component: BlogCategories },
   { key: 'pages', path: '/pages', label: 'Pages', icon: FileText, Component: Pages },
+  { key: 'home', path: '/home', label: 'Page d’accueil', icon: House, Component: HomePage },
   { key: 'settings', path: '/settings', label: 'Paramètres', icon: SettingsIcon, Component: SettingsPage },
 ];
 

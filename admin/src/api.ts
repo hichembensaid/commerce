@@ -1,4 +1,5 @@
 import { ApiError } from './apiError';
+import type { HomeMedia, HomeResponse } from './homeTypes';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 let accessToken: string | null = null;
@@ -28,6 +29,26 @@ export const resources: Record<ResourceKey, { label: string; singular: string }>
 const readResourcePath = (resource: ResourceKey) => resource === 'pages' ? 'manage/pages' : resource;
 export type Pagination = { page: number; pageSize: number; pageCount: number; total: number };
 export type PagedEntries = { data: Entry[]; pagination: Pagination };
+export type ContactMessage = {
+  id: number; documentId: string; name: string; email: string;
+  topic: string; url: string | null; message: string; isRead: boolean; createdAt: string;
+};
+
+export async function getMessages(page: number) {
+  const params = new URLSearchParams({
+    'pagination[page]': String(page), 'pagination[pageSize]': '10',
+    'sort[0]': 'createdAt:desc', 'sort[1]': 'id:desc',
+  });
+  return request<{ data: ContactMessage[]; meta: { pagination: Pagination } }>(`/messages?${params}`);
+}
+
+export async function readMessage(documentId: string) {
+  const path = `/messages/${encodeURIComponent(documentId)}`;
+  const response = await request<{ data: ContactMessage }>(path);
+  if (response.data.isRead) return response.data;
+  const updated = await request<{ data: ContactMessage }>(`${path}/read`, { method: 'PUT' });
+  return updated.data;
+}
 
 export function getToken() { return accessToken; }
 export function clearToken() { accessToken = null; }
@@ -162,4 +183,27 @@ export async function updateSettings(data: Record<string, unknown>) {
 
 export function getOverview() {
   return Promise.all([getEntries('products'), getEntries('categories'), getEntries('orders')]);
+}
+
+export function getHome() {
+  return request<HomeResponse>('/manage/home');
+}
+
+export function saveHome(data: Record<string, unknown>) {
+  return request<HomeResponse>('/manage/home', { method: 'PUT', body: JSON.stringify({ data }) });
+}
+
+export function publishHome() {
+  return request<HomeResponse>('/manage/home/publish', { method: 'POST', body: JSON.stringify({}) });
+}
+
+export async function uploadHomeImage(file: File): Promise<HomeMedia> {
+  const body = new FormData();
+  body.append('files', file);
+  const uploaded = await request<HomeMedia[]>('/upload', { method: 'POST', body });
+  const image = Array.isArray(uploaded) ? uploaded[0] : undefined;
+  if (!Array.isArray(uploaded) || uploaded.length !== 1 || !image || !Number.isInteger(image.id) || image.id < 1
+    || !image.url || !Number.isInteger(image.width) || image.width < 1 || !Number.isInteger(image.height) || image.height < 1)
+    throw new ApiError(500, 'Réponse d’upload invalide. Vérifiez la médiathèque Strapi avant de réessayer.');
+  return image;
 }
