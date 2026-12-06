@@ -117,12 +117,12 @@ describe('ContentPage API routes', () => {
     expect(root.querySelector('a')?.getAttribute('href')).toBe('/contact');
   });
 
-  it('restores the original description after leaving the CMS pages', async () => {
+  it('removes the page-specific description after leaving CMS pages when no site default is configured', async () => {
     const meta = TestBed.inject(Meta);
     meta.updateTag({ name: 'description', content: 'Description initiale' });
     page.mockReturnValue(of(content('cgv')));
     await harness.navigateByUrl('/cgv', ContentPage);
     await harness.navigateByUrl('/hors-ligne');
-    expect(meta.getTag('name="description"')?.content).toBe('Description initiale');
+    expect(meta.getTag('name="description"')).toBeNull();
   });
 });

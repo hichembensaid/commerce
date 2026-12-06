@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 import { PageVisibilityService } from '../../core/data/page-visibility.service';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 @Component({
   selector: 'app-footer',
@@ -11,8 +12,8 @@ import { PageVisibilityService } from '../../core/data/page-visibility.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Footer {
+  protected readonly site = inject(SiteSettingsService);
   protected readonly pageLinks = inject(PageVisibilityService);
-  protected readonly year = new Date().getFullYear();
 
   protected readonly universes = [
     { label: 'Séjours', cat: 'salon' },

@@ -27,18 +27,18 @@ describe('StorefrontApi', () => {
   afterEach(() => http.verify());
 
   it('builds hierarchical router paths without pre-encoding their segments', () => {
-    expect(categoryPath('bureaux')).toBe('/bureaux');
-    expect(categoryPath('bureaux', 'direction')).toBe('/bureaux/direction');
-    expect(productPath('bureaux', 'bureau bois', 'direction')).toBe('/bureaux/direction/bureau bois');
-    expect(productPath('bureaux', 'bureau-bois')).toBe('/bureaux/bureau-bois');
+    expect(categoryPath('bureaux')).toBe('/boutique/bureaux');
+    expect(categoryPath('bureaux', 'direction')).toBe('/boutique/bureaux/direction');
+    expect(productPath('bureaux', 'bureau bois', 'direction')).toBe('/boutique/bureaux/direction/bureau bois');
+    expect(productPath('bureaux', 'bureau-bois')).toBe('/boutique/bureaux/bureau-bois');
   });
 
   it('preserves numeric prices and creates product links using the visible category context', () => {
     expect(mapStorefrontProduct(product, parent, parent, '')).toMatchObject({
-      url: '/bureaux/direction/bureau-bois', priceCents: 150000, available: true,
+      url: '/boutique/bureaux/direction/bureau-bois', priceCents: 150000, available: true,
     });
     expect(mapStorefrontProduct({ ...product, categories: [parent] }, parent, parent, '')).toMatchObject({
-      url: '/bureaux/bureau-bois', subcategory: undefined,
+      url: '/boutique/bureaux/bureau-bois', subcategory: undefined,
     });
     expect(mapStorefrontProduct({ ...product, stockQuantity: 0 }, parent, child, '').available).toBe(false);
   });
@@ -60,10 +60,10 @@ describe('StorefrontApi', () => {
     } });
     expect(result?.kind).toBe('category');
     if (result?.kind !== 'category') throw new Error('Expected category content');
-    expect(result.products[0].url).toBe('/bureaux/direction/bureau-bois');
+    expect(result.products[0].url).toBe('/boutique/bureaux/direction/bureau-bois');
     expect(result.pagination.total).toBe(14);
     expect(storefrontHeader(result).crumbs).toEqual([
-      { label: 'Accueil', link: '/' }, { label: 'Bureaux', link: '' },
+      { label: 'Accueil', link: '/' }, { label: 'Boutique', link: '/boutique' }, { label: 'Bureaux', link: '' },
     ]);
   });
 
@@ -77,12 +77,13 @@ describe('StorefrontApi', () => {
     if (result?.kind !== 'product') throw new Error('Expected product content');
     expect(result.product.gallery).toEqual(['/uploads/bureau.jpg', '/uploads/detail.jpg']);
     expect(result.product.stockQuantity).toBe(3);
-    expect(result.product.related[0].url).toBe('/bureaux/direction/autre-bureau');
+    expect(result.product.related[0].url).toBe('/boutique/bureaux/direction/autre-bureau');
     expect(storefrontHeader(result)).toMatchObject({
-      back: '/bureaux/direction',
+      back: '/boutique/bureaux/direction',
       crumbs: [
-        { label: 'Accueil', link: '/' }, { label: 'Bureaux', link: '/bureaux' },
-        { label: 'Direction', link: '/bureaux/direction' }, { label: 'Bureau bois', link: '' },
+        { label: 'Accueil', link: '/' }, { label: 'Boutique', link: '/boutique' },
+        { label: 'Bureaux', link: '/boutique/bureaux' },
+        { label: 'Direction', link: '/boutique/bureaux/direction' }, { label: 'Bureau bois', link: '' },
       ],
     });
   });
@@ -111,7 +112,7 @@ describe('StorefrontApi', () => {
     expect(result.categories).toEqual([parent]);
     expect(result.subcategories).toEqual([child]);
     expect(result.products.map((entry) => entry.url)).toEqual([
-      '/bureaux/direction/bureau-bois', '/bureaux/racine',
+      '/boutique/bureaux/direction/bureau-bois', '/boutique/bureaux/racine',
     ]);
     expect(result.products[1].image).toBe('assets/img/core-img/logo_medium.png');
     expect(result.pagination.total).toBe(14);

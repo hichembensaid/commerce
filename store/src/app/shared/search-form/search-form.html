@@ -5,11 +5,17 @@
       <input #q class="store-search-input" id="store-search" name="q" type="search" [value]="value()" placeholder="Rechercher un canapé, une table, un bureau…" autocomplete="off" maxlength="100">
     <button class="store-search-submit" type="submit" aria-label="Rechercher"><span>Rechercher</span><i class="ti ti-arrow-right" aria-hidden="true"></i></button>
   </form>
-  @if (showSuggestions()) {
+  @if (showSuggestions() && suggestions().length) {
     <ul class="store-search-tags" aria-label="Recherches populaires">
       <li class="store-search-tags-label">Populaire :</li>
-      @for (item of suggestions; track item.label) {
-        <li><a [routerLink]="['/boutique']" [queryParams]="{ cat: item.cat, sub: item.sub }">{{ item.label }}</a></li>
+      @for (item of suggestions(); track $index) {
+        <li>
+          @if (item.link.startsWith('/')) {
+            <a [routerLink]="router.parseUrl(item.link)">{{ item.label }}</a>
+          } @else {
+            <a [href]="item.link">{{ item.label }}</a>
+          }
+        </li>
       }
     </ul>
   }

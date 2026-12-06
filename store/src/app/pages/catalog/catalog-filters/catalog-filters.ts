@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { activeFilterCount, CatalogQuery } from '../../../core/catalog-query';
 import { Category } from '../../../core/models/category';
+import { SiteSettingsService } from '../../../core/data/site-settings.service';
 
 export type FiltersChange = Pick<CatalogQuery, 'cat' | 'sub' | 'min' | 'max' | 'rating'>;
 
@@ -19,6 +20,7 @@ interface PricePreset {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogFilters {
+  protected readonly currency = inject(SiteSettingsService).currency;
   readonly categories = input.required<Category[]>();
   readonly query = input.required<CatalogQuery>();
   readonly total = input.required<number>();
@@ -28,12 +30,12 @@ export class CatalogFilters {
   readonly apply = output<FiltersChange>();
   readonly closed = output<void>();
 
-  protected readonly presets: PricePreset[] = [
-    { label: 'Moins de 100 DT', min: null, max: 100 },
-    { label: '100 – 300 DT', min: 100, max: 300 },
-    { label: '300 – 800 DT', min: 300, max: 800 },
-    { label: 'Plus de 800 DT', min: 800, max: null },
-  ];
+  protected readonly presets = computed<PricePreset[]>(() => [
+    { label: `Moins de 100 ${this.currency()}`, min: null, max: 100 },
+    { label: `100 – 300 ${this.currency()}`, min: 100, max: 300 },
+    { label: `300 – 800 ${this.currency()}`, min: 300, max: 800 },
+    { label: `Plus de 800 ${this.currency()}`, min: 800, max: null },
+  ]);
 
   /** Sélection en cours d'édition, réinitialisée à chaque changement de l'URL. */
   protected readonly draft = linkedSignal<FiltersChange>(() => {

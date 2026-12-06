@@ -38,16 +38,16 @@
           <div class="filter-price">
             <div class="filter-price-field">
               <label for="filter-price-min">Min</label>
-              <div class="filter-price-input"><input class="form-control" id="filter-price-min" name="min" type="number" min="0" step="1" inputmode="numeric" placeholder="0" [value]="draft().min ?? ''" (change)="setPrice('min', $any($event.target).value)"><span aria-hidden="true">DT</span></div>
+              <div class="filter-price-input"><input class="form-control" id="filter-price-min" name="min" type="number" min="0" step="1" inputmode="numeric" placeholder="0" [value]="draft().min ?? ''" (change)="setPrice('min', $any($event.target).value)"><span aria-hidden="true">{{ currency() }}</span></div>
             </div>
             <span class="filter-price-sep" aria-hidden="true">–</span>
             <div class="filter-price-field">
               <label for="filter-price-max">Max</label>
-              <div class="filter-price-input"><input class="form-control" id="filter-price-max" name="max" type="number" min="0" step="1" inputmode="numeric" placeholder="∞" [value]="draft().max ?? ''" (change)="setPrice('max', $any($event.target).value)"><span aria-hidden="true">DT</span></div>
+              <div class="filter-price-input"><input class="form-control" id="filter-price-max" name="max" type="number" min="0" step="1" inputmode="numeric" placeholder="∞" [value]="draft().max ?? ''" (change)="setPrice('max', $any($event.target).value)"><span aria-hidden="true">{{ currency() }}</span></div>
             </div>
           </div>
           <div class="filter-chips" role="group" aria-label="Tranches de prix">
-            @for (preset of presets; track preset.label) {
+            @for (preset of presets(); track preset.max) {
               <button class="filter-chip filter-chip-button" type="button" [class.is-active]="isPreset(preset)" (click)="togglePreset(preset)">{{ preset.label }}</button>
             }
           </div>

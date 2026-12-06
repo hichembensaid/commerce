@@ -32,7 +32,7 @@
     <section class="commerce-product-purchase" aria-labelledby="product-title">
       <div class="commerce-product-topline">
         <span class="lart-eyebrow">{{ entry()?.categoryLabel ?? 'Article de démonstration' }}</span>
-        <a class="commerce-product-wishlist" routerLink="/favoris" aria-label="Mes favoris"><i class="ti ti-heart" aria-hidden="true"></i></a>
+        <a class="commerce-product-wishlist" routerLink="/favoris" (click)="addToWishlist()" [attr.aria-label]="'Ajouter ' + product.name + ' et voir mes favoris'"><i class="ti" [class.ti-heart]="!wishlist.has(product.id)" [class.ti-heart-filled]="wishlist.has(product.id)" aria-hidden="true"></i></a>
       </div>
       <h1 class="commerce-product-title" id="product-title">{{ product.name }}</h1>
       <p class="commerce-product-rating"><i class="ti ti-star" aria-hidden="true"></i><a routerLink="." fragment="product-reviews">Aucun avis client pour le moment</a></p>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Meta, Title } from '@angular/platform-browser';
+import { SiteSeoService } from '../../core/site-seo.service';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { ApiError, toApiError } from '../../core/api/api-error';
@@ -30,8 +30,7 @@ type PagePart = { node: StrapiBlockNode; answer?: StrapiBlockNode[]; group: numb
 export class ContentPage {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ContentApi);
-  private readonly title = inject(Title);
-  private readonly meta = inject(Meta);
+  private readonly seo = inject(SiteSeoService);
   private readonly refresh = new Subject<void>();
   protected readonly state = toSignal(this.route.data.pipe(
     map(data => {
@@ -72,16 +71,13 @@ export class ContentPage {
   });
 
   constructor() {
-    const previousDescription = this.meta.getTag('name="description"')?.content;
     effect(onCleanup => {
       const page = this.page();
-      if (page) this.title.setTitle(page.metaTitle || `${page.title} | L'Art du Meuble Office`);
-      if (page?.metaDescription) this.meta.updateTag({ name: 'description', content: page.metaDescription });
-      else this.meta.removeTag('name="description"');
-      onCleanup(() => {
-        if (previousDescription !== undefined) this.meta.updateTag({ name: 'description', content: previousDescription });
-        else this.meta.removeTag('name="description"');
-      });
+      if (page) onCleanup(this.seo.setPage({
+        title: page.metaTitle || page.title,
+        exactTitle: Boolean(page.metaTitle),
+        description: page.metaDescription,
+      }));
     });
   }
 

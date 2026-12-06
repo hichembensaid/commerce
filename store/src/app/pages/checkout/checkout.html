@@ -59,6 +59,7 @@
               <div class="d-flex justify-content-between checkout-total-row"><span>Total</span><strong>{{ format(cart.subtotal()) }}</strong></div>
             </div>
             <p class="checkout-cod-note mb-0"><i class="ti ti-cash" aria-hidden="true"></i> Paiement en espèces à la livraison. Aucun paiement en ligne.</p>
+            @if (settings.data()?.shippingInfo) { <p class="checkout-cod-note">{{ settings.data()?.shippingInfo }}</p> }
             <a class="btn btn-outline-primary w-100 mt-3" routerLink="/panier"><i class="ti ti-edit" aria-hidden="true"></i>Modifier le panier</a>
           </div>
         </section>

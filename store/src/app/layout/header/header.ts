@@ -4,6 +4,7 @@ import { CartService } from '../../core/cart.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 import { Breadcrumb, Crumb } from '../../shared/breadcrumb/breadcrumb';
 import { PageVisibilityService } from '../../core/data/page-visibility.service';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 export interface HeaderConfig {
   title: string;
@@ -16,10 +17,17 @@ export interface HeaderConfig {
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, BrandLogo, Breadcrumb],
   templateUrl: './header.html',
+  styles: `
+    .mobile-header .page-heading { min-width: 0; flex: 1; }
+    .mobile-header .page-heading h6 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-header .back-button,
+    .mobile-header .mobile-header-actions { flex-shrink: 0; }
+  `,
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
+  protected readonly site = inject(SiteSettingsService);
   protected readonly pageLinks = inject(PageVisibilityService);
   /** Sans configuration : en-tête « logo » de l'accueil. */
   readonly config = input<HeaderConfig | null>(null);

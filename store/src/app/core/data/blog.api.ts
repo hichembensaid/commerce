@@ -3,10 +3,16 @@ import { map, Observable } from 'rxjs';
 import { API_CONFIG } from '../api/api-config';
 import { mapBlog } from '../api/strapi-mappers';
 import { StrapiClient } from '../api/strapi-client';
-import { Page, StrapiBlog, StrapiBlogCategory } from '../api/strapi.types';
+import { Page, StrapiBlockNode, StrapiBlog, StrapiBlogCategory } from '../api/strapi.types';
 import { BlogArticle } from '../models/blog';
 
-export type BlogEntry = BlogArticle & { slug: string };
+export type BlogEntry = BlogArticle & {
+  slug: string;
+  categorySlug: string;
+  categoryDocumentId?: string;
+  blocks: StrapiBlockNode[];
+};
+export interface BlogCategoryEntry { documentId: string; slug: string; label: string }
 
 @Injectable({ providedIn: 'root' })
 export class BlogApi {
@@ -20,16 +26,26 @@ export class BlogApi {
         pageSize: options.pageSize ?? 12,
         extra: { isFeatured: options.featured ? true : undefined, categoryDocumentId: options.categoryDocumentId },
       })
-      .pipe(map((page) => ({ ...page, items: page.items.map((entry) => mapBlog(entry, this.origin)) })));
+      .pipe(map((page) => ({ ...page, items: page.items.map((entry) => this.entry(entry)) })));
   }
 
   article(slug: string): Observable<BlogEntry> {
-    return this.client.one<StrapiBlog>(`blogs/${slug}`).pipe(map((entry) => mapBlog(entry, this.origin)));
+    return this.client.one<StrapiBlog>(`blogs/${slug}`).pipe(map((entry) => this.entry(entry)));
   }
 
-  categories(): Observable<{ slug: string; label: string }[]> {
+  categories(): Observable<BlogCategoryEntry[]> {
     return this.client
       .list<StrapiBlogCategory>('blog-categories', { pageSize: 100 })
-      .pipe(map((page) => page.items.map((c) => ({ slug: c.slug, label: c.name }))));
+      .pipe(map((page) => page.items.filter((c) => c.isActive !== false)
+        .map((c) => ({ documentId: c.documentId, slug: c.slug, label: c.name }))));
+  }
+
+  private entry(entry: StrapiBlog): BlogEntry {
+    return {
+      ...mapBlog(entry, this.origin),
+      categorySlug: entry.category?.slug ?? '',
+      categoryDocumentId: entry.category?.documentId,
+      blocks: entry.content ?? [],
+    };
   }
 }

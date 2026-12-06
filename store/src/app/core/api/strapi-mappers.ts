@@ -21,16 +21,22 @@ export interface StaticPage {
 export interface SiteSettings {
   siteName: string;
   tagline: string;
+  logo: string;
+  favicon: string;
   email: string;
   phone: string;
+  phoneSecondary: string;
   whatsapp: string;
   address: string;
   openingHours: string;
   mapUrl: string;
+  mapEmbedUrl: string;
   socials: { label: string; url: string }[];
   currency: string;
   shippingInfo: string;
   copyright: string;
+  metaTitle: string;
+  metaDescription: string;
 }
 
 /** Les médias Strapi sont des chemins (`/uploads/...`) : on n'accepte que chemin relatif ou http(s). */
@@ -154,8 +160,12 @@ export function mapPage(entry: StrapiPageEntry): StaticPage {
   };
 }
 
-export function mapSettings(entry: StrapiSetting): SiteSettings {
+export function mapSettings(entry: StrapiSetting, origin = ''): SiteSettings {
   const address = [entry.addressLine, [entry.postalCode, entry.city].filter(Boolean).join(' '), entry.country].filter(Boolean).join(', ');
+  const coordinates = [entry.latitude, entry.longitude];
+  const coordinateUrl = coordinates.every(value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)))
+    && Math.abs(Number(entry.latitude)) <= 90 && Math.abs(Number(entry.longitude)) <= 180
+    ? `https://maps.google.com/?q=${Number(entry.latitude)},${Number(entry.longitude)}` : '';
   const socials = [
     { label: 'Facebook', url: safeUrl(entry.facebookUrl) },
     { label: 'Instagram', url: safeUrl(entry.instagramUrl) },
@@ -165,15 +175,21 @@ export function mapSettings(entry: StrapiSetting): SiteSettings {
   return {
     siteName: entry.siteName ?? '',
     tagline: entry.tagline ?? '',
+    logo: mediaUrl(entry.logo, origin),
+    favicon: mediaUrl(entry.favicon, origin),
     email: entry.email ?? '',
     phone: entry.phone ?? '',
+    phoneSecondary: entry.phoneSecondary ?? '',
     whatsapp: entry.whatsapp ?? '',
     address,
     openingHours: entry.openingHours ?? '',
-    mapUrl: safeUrl(entry.mapUrl),
+    mapUrl: safeUrl(entry.mapUrl) || (!entry.mapUrl ? coordinateUrl : ''),
+    mapEmbedUrl: safeUrl(entry.mapEmbedUrl),
     socials,
     currency: entry.currency || 'DT',
     shippingInfo: entry.shippingInfo ?? '',
     copyright: entry.copyright ?? '',
+    metaTitle: entry.metaTitle ?? '',
+    metaDescription: entry.metaDescription ?? '',
   };
 }

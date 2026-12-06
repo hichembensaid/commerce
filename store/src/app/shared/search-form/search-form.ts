@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-
-interface Suggestion {
-  label: string;
-  cat: string;
-  sub: string;
-}
+import type { HomeButton } from '../../core/models/home';
 
 @Component({
   selector: 'app-search-form',
@@ -16,17 +11,9 @@ interface Suggestion {
 })
 export class SearchForm {
   readonly showSuggestions = input(false);
+  readonly suggestions = input<readonly HomeButton[]>([]);
   readonly value = input('');
-  private readonly router = inject(Router);
-
-  protected readonly suggestions: Suggestion[] = [
-    { label: 'Canapés', cat: 'salon', sub: 'canapes' },
-    { label: 'Chaises', cat: 'salle-a-manger', sub: 'chaises' },
-    { label: 'Tables', cat: 'salle-a-manger', sub: 'tables' },
-    { label: 'Lits', cat: 'chambre', sub: 'lits' },
-    { label: 'Bureaux', cat: 'bureau', sub: 'bureaux' },
-    { label: 'Luminaires', cat: 'decoration', sub: 'luminaires' },
-  ];
+  protected readonly router = inject(Router);
 
   protected onSubmit(event: Event, term: string): void {
     event.preventDefault();

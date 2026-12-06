@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { FilterPanel } from './core/filter-panel';
+import { PageHeaderService } from './core/page-header.service';
 import { ThemeService } from './core/theme.service';
 import { StorefrontRouteData } from './core/storefront-resolver';
 import { ConnectionStatus } from './layout/connection-status/connection-status';
@@ -10,6 +11,8 @@ import { Footer } from './layout/footer/footer';
 import { Header, HeaderConfig } from './layout/header/header';
 import { ScrollTop } from './layout/scroll-top/scroll-top';
 import { Sidenav } from './layout/sidenav/sidenav';
+import { SiteSettingsService } from './core/data/site-settings.service';
+import { SiteSeoService } from './core/site-seo.service';
 
 @Component({
   selector: 'app-root',
@@ -23,17 +26,25 @@ export class App {
   protected readonly menuOpen = signal(false);
 
   /** Configuration de l'en-tête déclarée dans `data.header` de la route active. */
-  protected readonly headerConfig = toSignal(
+  private readonly pageHeader = inject(PageHeaderService);
+  private readonly routeHeader = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
       map(() => this.findHeaderConfig(this.router.routerState.snapshot.root)),
     ),
     { initialValue: null },
   );
+  protected readonly headerConfig = computed(() => {
+    const fallback = this.routeHeader();
+    const override = this.pageHeader.override();
+    return override?.url === this.router.url ? override.config : fallback;
+  });
 
   constructor() {
     // Instancie le service pour restaurer le thème enregistré dès le démarrage.
     inject(ThemeService);
+    inject(SiteSeoService);
+    inject(SiteSettingsService).load();
   }
 
   private findHeaderConfig(route: ActivatedRouteSnapshot): HeaderConfig | null {

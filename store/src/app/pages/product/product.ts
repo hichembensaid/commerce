@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import type Swiper from 'swiper';
 import type { SwiperOptions } from 'swiper/types';
 import { CartService, formatCents } from '../../core/cart.service';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 import { WishlistService } from '../../core/wishlist.service';
 import { ProductDetail } from '../../core/data/storefront.api';
 import { PRODUCTS } from '../../data/products';
@@ -32,6 +33,7 @@ export class Product {
   protected readonly pageLinks = inject(PageVisibilityService);
   readonly entry = input<ProductDetail>();
   private readonly cart = inject(CartService);
+  private readonly settings = inject(SiteSettingsService);
   protected readonly wishlist = inject(WishlistService);
 
   protected get product() {
@@ -46,7 +48,7 @@ export class Product {
     } : PRODUCT;
   }
   protected get priceLabel(): string {
-    return this.entry()?.priceCents === null ? 'Prix sur demande' : formatCents(this.product.price);
+    return this.entry()?.priceCents === null ? 'Prix sur demande' : formatCents(this.product.price, this.settings.currency());
   }
   protected get available(): boolean {
     return this.entry()?.available !== false && this.entry()?.priceCents !== null;
@@ -137,5 +139,17 @@ export class Product {
       image: this.product.cartImage, url: this.entry()?.url,
     }, this.quantity());
     this.status.set(`${this.product.name} ajouté au panier.`);
+  }
+
+  protected addToWishlist(): void {
+    this.wishlist.add(this.entry() ?? {
+      id: this.product.id,
+      title: this.product.name,
+      image: this.product.cartImage,
+      price: this.priceLabel,
+      originalPrice: '',
+      priceCents: this.product.price,
+      url: '/produit',
+    });
   }
 }

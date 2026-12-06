@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartService, formatCents } from '../../core/cart.service';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 @Component({
   selector: 'app-cart',
@@ -11,7 +12,8 @@ import { CartService, formatCents } from '../../core/cart.service';
 })
 export class Cart {
   protected readonly cart = inject(CartService);
-  protected readonly format = formatCents;
+  private readonly settings = inject(SiteSettingsService);
+  protected readonly format = (cents: number) => formatCents(cents, this.settings.currency());
 
   protected setQuantity(id: string, event: Event): void {
     const input = event.target as HTMLInputElement;

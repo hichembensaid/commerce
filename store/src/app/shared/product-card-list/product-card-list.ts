@@ -21,6 +21,7 @@ export class ProductCardList {
 
   protected toggleWishlist(event: Event): void {
     event.preventDefault();
-    this.wishlist.toggle(this.product().id);
+    if (this.removable()) this.wishlist.remove(this.product().id);
+    else this.wishlist.toggle(this.product());
   }
 }

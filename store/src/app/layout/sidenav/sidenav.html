@@ -2,9 +2,9 @@
   <button class="btn-close btn-close-white" type="button" aria-label="Fermer" (click)="close()"></button>
   <div class="offcanvas-body">
     <div class="sidenav-profile">
-      <div class="user-profile"><img src="assets/img/core-img/logo_medium.png" alt=""></div>
+      <div class="user-profile"><img [src]="site.data()?.logo || 'assets/img/core-img/logo_medium.png'" alt=""></div>
       <div class="user-info">
-        <h5 class="user-name mb-1 text-white">L'Art du Meuble Office</h5>
+        @if (site.data()?.siteName) { <h5 class="user-name mb-1 text-white">{{ site.data()?.siteName }}</h5> }
         <div class="sidenav-theme-toggle">
           <div class="form-check form-switch dark-mode-switch">
             <input class="form-check-input" type="checkbox" id="darkSwitch" [checked]="theme.isDark()" (change)="onThemeChange($event)">

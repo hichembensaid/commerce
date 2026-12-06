@@ -6,6 +6,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { ContentApi } from './core/data/content.api';
 import { CONTENT_PAGES } from './core/content-pages';
+import { mapSettings } from './core/api/strapi-mappers';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -13,7 +14,10 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(routes), provideHttpClient(),
-        { provide: ContentApi, useValue: { pageSlugs: () => of(CONTENT_PAGES.map(page => page.slug)) } },
+        { provide: ContentApi, useValue: {
+          pageSlugs: () => of(CONTENT_PAGES.map(page => page.slug)),
+          settings: () => of(mapSettings({ id: 1, documentId: 'settings', siteName: 'Boutique configurée', copyright: 'Copyright configuré' })),
+        } },
       ],
     }).compileComponents();
   });
@@ -30,13 +34,13 @@ describe('App', () => {
     expect(compiled.querySelector('.header-area')).toBeTruthy();
     expect(compiled.querySelector('.site-footer')).toBeTruthy();
     expect(compiled.querySelector('.desktop-brand')?.getAttribute('aria-label'))
-      .toBe("L'Art du Meuble Office, accueil");
-    expect(compiled.querySelector('.site-footer')?.textContent).toContain("L'Art du Meuble Office");
+      .toBe('Boutique configurée, accueil');
+    expect(compiled.querySelector('.site-footer')?.textContent).toContain('Copyright configuré');
   });
 
-  it('uses the new shop name in all static route titles', () => {
+  it('leaves branding to the settings-aware title strategy instead of static route titles', () => {
     const titles = routes.flatMap((route) => typeof route.title === 'string' ? [route.title] : []);
     expect(titles.length).toBeGreaterThan(0);
-    for (const title of titles) expect(title).toContain("L'Art du Meuble Office");
+    for (const title of titles) expect(title).not.toContain("L'Art du Meuble Office");
   });
 });

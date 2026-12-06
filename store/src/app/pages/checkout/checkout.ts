@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService, formatCents } from '../../core/cart.service';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 import { PageVisibilityService } from '../../core/data/page-visibility.service';
 import { ApiError } from '../../core/api/api-error';
 
@@ -20,7 +21,8 @@ export class Checkout {
   protected readonly cart = inject(CartService);
   private readonly router = inject(Router);
 
-  protected readonly format = formatCents;
+  protected readonly settings = inject(SiteSettingsService);
+  protected readonly format = (cents: number) => formatCents(cents, this.settings.currency());
   protected readonly governorates = GOVERNORATES;
   protected readonly status = signal('');
 

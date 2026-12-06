@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CategoriesService } from '../../core/data/categories.service';
 import { ThemeService } from '../../core/theme.service';
 import { categoryPath } from '../../core/storefront-paths';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 @Component({
   selector: 'app-sidenav',
@@ -12,6 +13,7 @@ import { categoryPath } from '../../core/storefront-paths';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidenav {
+  protected readonly site = inject(SiteSettingsService);
   readonly open = model(false);
 
   protected readonly theme = inject(ThemeService);

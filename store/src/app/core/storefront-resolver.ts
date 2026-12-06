@@ -26,7 +26,11 @@ export function storefrontHeader(content: StorefrontContent): HeaderConfig {
   const { parent, category } = content;
   const isChild = parent.documentId !== category.documentId;
   const categoryUrl = categoryPath(parent.slug, isChild ? category.slug : undefined);
-  const crumbs = [{ label: 'Accueil', link: '/' }, { label: parent.name, link: categoryPath(parent.slug) }];
+  const crumbs = [
+    { label: 'Accueil', link: '/' },
+    { label: 'Boutique', link: '/boutique' },
+    { label: parent.name, link: categoryPath(parent.slug) },
+  ];
   if (isChild) crumbs.push({ label: category.name, link: categoryUrl });
   if (content.kind === 'product') crumbs.push({ label: content.product.title, link: '' });
   else crumbs[crumbs.length - 1].link = '';
@@ -42,7 +46,7 @@ export const storefrontResolver: ResolveFn<StorefrontRouteData> = (route) => {
   const api = inject(StorefrontApi);
   const source = route.routeConfig?.path === 'boutique'
     ? api.shop(route.queryParams)
-    : api.resolve(route.url.map((segment) => segment.path), route.queryParams);
+    : api.resolve(route.url.slice(1).map((segment) => segment.path), route.queryParams);
   return source.pipe(
     map((content): StorefrontRouteData => ({ status: 'success', content, header: storefrontHeader(content) })),
     catchError((error: unknown) => of<StorefrontRouteData>({

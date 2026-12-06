@@ -35,7 +35,7 @@
                 <dt>Adresse</dt><dd>{{ order.shipping.address }}, {{ order.shipping.city }}, {{ order.shipping.governorate }}</dd>
                 <dt>Remarque</dt><dd>{{ order.shipping.note || '—' }}</dd>
               </dl>
-              <p class="checkout-cod-note mt-3 mb-0">Une erreur ? Appelez-nous au <a href="tel:+21697603211">+216 97 603 211</a> en indiquant votre numéro de commande.</p>
+              @if (settings.phoneLink()) { <p class="checkout-cod-note mt-3 mb-0">Une erreur ? Appelez-nous au <a [href]="settings.phoneLink()">{{ settings.data()?.phone }}</a> en indiquant votre numéro de commande.</p> }
               <a class="btn btn-primary w-100 mt-3" routerLink="/boutique"><i class="ti ti-shopping-bag" aria-hidden="true"></i>Continuer mes achats</a>
             </div>
           </section>

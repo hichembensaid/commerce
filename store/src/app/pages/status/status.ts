@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 /** Page d'état (404, hors ligne), pilotée par `data.status` dans la route. */
 @Component({
@@ -10,6 +11,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Status {
+  protected readonly site = inject(SiteSettingsService);
   protected readonly offline = inject(ActivatedRoute).snapshot.data['status'] === 'offline';
 
   protected reload(): void {

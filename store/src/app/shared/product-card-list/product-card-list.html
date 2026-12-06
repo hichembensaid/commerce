@@ -5,7 +5,7 @@
       @if (removable()) {
         <a class="delete-btn" href="#" (click)="toggleWishlist($event)" [attr.aria-label]="'Retirer ' + product().title + ' de la liste'"><i class="ti ti-trash" aria-hidden="true"></i></a>
       } @else {
-        <a class="wishlist-btn" href="#" (click)="toggleWishlist($event)" [attr.aria-label]="'Ajouter ' + product().title + ' aux favoris'"><i class="ti" [class.ti-heart]="!wishlist.has(product().id)" [class.ti-heart-filled]="wishlist.has(product().id)" aria-hidden="true"></i></a>
+        <a class="wishlist-btn" href="#" (click)="toggleWishlist($event)" [attr.aria-label]="wishlist.has(product().id) ? 'Retirer ' + product().title + ' des favoris' : 'Ajouter ' + product().title + ' aux favoris'"><i class="ti" [class.ti-heart]="!wishlist.has(product().id)" [class.ti-heart-filled]="wishlist.has(product().id)" aria-hidden="true"></i></a>
       }
     </div>
     <div class="product-description">

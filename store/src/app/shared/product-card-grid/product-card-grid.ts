@@ -24,7 +24,7 @@ export class ProductCardGrid {
 
   protected toggleWishlist(event: Event): void {
     event.preventDefault();
-    this.wishlist.toggle(this.product().id);
+    this.wishlist.toggle(this.product());
   }
 
   protected addToCart(): void {

@@ -30,8 +30,8 @@ const ORDER_KEY = 'suha-last-order-v2';
 const REQUEST_KEY = 'suha-order-request-v1';
 const MAX_QUANTITY = 99;
 
-export function formatCents(cents: number): string {
-  return `${(cents / 100).toFixed(2).replace('.', ',')} DT`;
+export function formatCents(cents: number, currency = 'DT'): string {
+  return `${(cents / 100).toFixed(2).replace('.', ',')} ${currency}`;
 }
 
 function isValid(item: unknown): item is CartItem {

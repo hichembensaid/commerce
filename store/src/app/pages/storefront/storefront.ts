@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Meta, Title } from '@angular/platform-browser';
+import { SiteSeoService } from '../../core/site-seo.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { StorefrontRouteData } from '../../core/storefront-resolver';
@@ -38,8 +38,7 @@ import { ShopCatalog } from './shop-catalog';
 export class Storefront {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly title = inject(Title);
-  private readonly meta = inject(Meta);
+  private readonly seo = inject(SiteSeoService);
   protected readonly state = toSignal(
     this.route.data.pipe(map((data) => data['storefront'] as StorefrontRouteData)),
   );
@@ -49,9 +48,10 @@ export class Storefront {
       const state = this.state();
       if (!state) return;
       const product = state.status === 'success' && state.content.kind === 'product' ? state.content.product : undefined;
-      this.title.setTitle(`${product?.metaTitle || state.header.title} | L'Art du Meuble Office`);
-      if (product?.metaDescription) this.meta.updateTag({ name: 'description', content: product.metaDescription });
-      onCleanup(() => this.meta.removeTag('name="description"'));
+      onCleanup(this.seo.setPage({
+        title: product?.metaTitle || state.header.title,
+        description: product?.metaDescription,
+      }));
     });
   }
 

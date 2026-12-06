@@ -65,6 +65,14 @@ describe('mappers', () => {
     expect(settings.socials).toEqual([{ label: 'Instagram', url: 'https://instagram.com/x' }]);
   });
 
+  it('uses configured coordinates for the map link only when no map URL is provided', () => {
+    const entry = { id: 1, documentId: 'settings', latitude: '36.8', longitude: 10.2 };
+    expect(mapSettings(entry).mapUrl).toBe('https://maps.google.com/?q=36.8,10.2');
+    expect(mapSettings({ ...entry, mapUrl: 'https://example.com/map' }).mapUrl).toBe('https://example.com/map');
+    expect(mapSettings({ ...entry, latitude: 91 }).mapUrl).toBe('');
+    expect(mapSettings({ ...entry, longitude: null }).mapUrl).toBe('');
+  });
+
   it('conserve les blocs des pages sans perdre la mise en forme', () => {
     const content = [{ type: 'heading', level: 2, children: [{ type: 'text', text: 'Titre', bold: true }] }];
     expect(mapPage({ id: 1, documentId: 'p', slug: 'a-propos', title: 'A propos', content }).content).toBe(content);

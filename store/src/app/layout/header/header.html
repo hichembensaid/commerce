@@ -1,6 +1,6 @@
 <div class="header-area" id="headerArea">
   <div class="desktop-header container" [class.desktop-header-with-title]="!!config()">
-    <a class="desktop-brand" routerLink="/" aria-label="L'Art du Meuble Office, accueil"><app-brand-logo /></a>
+    <a class="desktop-brand" routerLink="/" [attr.aria-label]="site.data()?.siteName ? site.data()?.siteName + ', accueil' : 'Accueil'"><app-brand-logo /></a>
     <nav class="desktop-nav" aria-label="Navigation principale">
       @for (link of navLinks; track link.path) {
         @if (pageLinks.isVisible(link.path)) {
@@ -21,7 +21,7 @@
     </div>
     <div class="mobile-header container h-100 d-flex align-items-center justify-content-between gap-2">
       <div class="back-button"><a [routerLink]="page.back" aria-label="Retour"><i class="ti ti-arrow-left" aria-hidden="true"></i></a></div>
-      <div class="page-heading"><h6 class="mb-0">{{ page.title }}</h6></div>
+      <div class="page-heading"><h6 class="mb-0" [attr.title]="page.title">{{ page.title }}</h6></div>
       <div class="mobile-header-actions d-flex align-items-center gap-2">
         <div class="cart-icon-wrap"><a routerLink="/panier" [attr.aria-label]="'Panier, ' + cart.count() + (cart.count() > 1 ? ' articles' : ' article')"><i class="ti ti-basket-bolt" aria-hidden="true"></i><span>{{ cart.count() }}</span></a></div>
         @if (page.filter) {
@@ -34,7 +34,7 @@
     </div>
   } @else {
   <div class="mobile-header container h-100 d-flex align-items-center justify-content-between gap-2 d-flex">
-    <div class="logo-wrapper"><a routerLink="/" aria-label="L'Art du Meuble Office, accueil"><app-brand-logo /></a></div>
+    <div class="logo-wrapper"><a routerLink="/" [attr.aria-label]="site.data()?.siteName ? site.data()?.siteName + ', accueil' : 'Accueil'"><app-brand-logo /></a></div>
     <div class="navbar-logo-container d-flex align-items-center gap-2">
       <div class="cart-icon-wrap"><a routerLink="/panier" [attr.aria-label]="'Panier, ' + cart.count() + (cart.count() > 1 ? ' articles' : ' article')"><i class="ti ti-basket-bolt" aria-hidden="true"></i><span>{{ cart.count() }}</span></a></div>
       <button class="suha-navbar-toggler" type="button" aria-label="Ouvrir le menu" aria-controls="suhaOffcanvas" (click)="menuToggle.emit()">

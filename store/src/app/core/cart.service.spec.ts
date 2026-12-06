@@ -1,8 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { CartService } from './cart.service';
+import { CartService, formatCents } from './cart.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApiError } from './api/api-error';
+
+describe('formatCents', () => {
+  it('preserves DT by default and the existing amount formatting', () => {
+    expect(formatCents(0)).toBe('0,00 DT');
+    expect(formatCents(799)).toBe('7,99 DT');
+    expect(formatCents(180000)).toBe('1800,00 DT');
+    expect(formatCents(799, undefined)).toBe('7,99 DT');
+  });
+
+  it('changes only the display currency, without converting cents', () => {
+    expect(formatCents(799, 'EUR')).toBe('7,99 EUR');
+    expect(formatCents(180000, 'USD')).toBe('1800,00 USD');
+  });
+});
 
 describe('CartService', () => {
   let cart: CartService;

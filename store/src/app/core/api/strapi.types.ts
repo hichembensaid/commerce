@@ -84,12 +84,13 @@ export interface StrapiBlog extends StrapiEntity {
   authorName?: string | null;
   publishedDate?: string | null;
   readingTime?: number | null;
-  category?: { name: string; slug: string } | null;
+  category?: { name: string; slug: string; documentId: string } | null;
 }
 
 export interface StrapiBlogCategory extends StrapiEntity {
   slug: string;
   name: string;
+  isActive?: boolean | null;
 }
 
 export interface StrapiPageEntry extends StrapiEntity {
@@ -103,8 +104,11 @@ export interface StrapiPageEntry extends StrapiEntity {
 export interface StrapiSetting extends StrapiEntity {
   siteName?: string | null;
   tagline?: string | null;
+  logo?: string | null;
+  favicon?: string | null;
   email?: string | null;
   phone?: string | null;
+  phoneSecondary?: string | null;
   whatsapp?: string | null;
   addressLine?: string | null;
   city?: string | null;
@@ -112,6 +116,9 @@ export interface StrapiSetting extends StrapiEntity {
   country?: string | null;
   openingHours?: string | null;
   mapUrl?: string | null;
+  mapEmbedUrl?: string | null;
+  latitude?: string | number | null;
+  longitude?: string | number | null;
   facebookUrl?: string | null;
   instagramUrl?: string | null;
   tiktokUrl?: string | null;
@@ -119,4 +126,6 @@ export interface StrapiSetting extends StrapiEntity {
   currency?: string | null;
   shippingInfo?: string | null;
   copyright?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
 }

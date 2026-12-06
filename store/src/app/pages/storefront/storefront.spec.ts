@@ -19,7 +19,7 @@ const child: StrapiCategory = { id: 2, documentId: 'child', slug: 'direction', n
 const categoryContent = (category = parent): CategoryContent => ({
   kind: 'category', parent, category, subcategories: category === parent ? [child] : [],
   products: [{ id: 'bureau-bois', title: 'Bureau bois', price: '1500 DT', originalPrice: '1500 DT',
-    image: '/uploads/bureau.jpg', priceCents: 150000, url: '/bureaux/direction/bureau-bois' }],
+    image: '/uploads/bureau.jpg', priceCents: 150000, url: '/boutique/bureaux/direction/bureau-bois' }],
   pagination: { page: 1, pageSize: 12, total: 1, pageCount: 1 },
 });
 const productContent = (category = parent): ProductContent => ({
@@ -79,19 +79,19 @@ describe('Hierarchical storefront routes', () => {
   });
 
   it.each([
-    ['/bureaux', ['bureaux'], categoryContent(), 'Bureaux'],
-    ['/bureaux/direction', ['bureaux', 'direction'], categoryContent(child), 'Direction'],
-    ['/bureaux/bureau-bois', ['bureaux', 'bureau-bois'], productContent(), 'Bureau bois'],
-    ['/bureaux/direction/bureau-bois', ['bureaux', 'direction', 'bureau-bois'], productContent(child), 'Bureau bois'],
+    ['/boutique/bureaux', ['bureaux'], categoryContent(), 'Bureaux'],
+    ['/boutique/bureaux/direction', ['bureaux', 'direction'], categoryContent(child), 'Direction'],
+    ['/boutique/bureaux/bureau-bois', ['bureaux', 'bureau-bois'], productContent(), 'Bureau bois'],
+    ['/boutique/bureaux/direction/bureau-bois', ['bureaux', 'direction', 'bureau-bois'], productContent(child), 'Bureau bois'],
   ] satisfies [string, string[], StorefrontContent, string][])('renders %s with resolved Strapi data', async (url, segments, content, title) => {
     resolve.mockReturnValue(of(content));
     await harness.navigateByUrl(url, Storefront);
     expect(resolve).toHaveBeenCalledWith(segments, {});
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
-    expect(TestBed.inject(Title).getTitle()).toBe(`${title} | L'Art du Meuble Office`);
+    expect(TestBed.inject(Title).getTitle()).toBe(title);
     if (content.kind === 'category') {
       expect(harness.routeNativeElement?.querySelector('.product-title')?.getAttribute('href'))
-        .toBe('/bureaux/direction/bureau-bois');
+        .toBe('/boutique/bureaux/direction/bureau-bois');
     } else {
       expect(harness.routeNativeElement?.textContent).toContain('Du bois massif');
       harness.routeNativeElement?.querySelector<HTMLButtonElement>('.cart-form button[type="submit"]')?.click();
@@ -101,11 +101,23 @@ describe('Hierarchical storefront routes', () => {
 
   it('re-resolves on parameter and pagination changes without keeping the previous category', async () => {
     resolve.mockReturnValue(of(categoryContent()));
-    await harness.navigateByUrl('/bureaux', Storefront);
+    await harness.navigateByUrl('/boutique/bureaux', Storefront);
     resolve.mockReturnValue(of(categoryContent(child)));
-    await harness.navigateByUrl('/bureaux/direction?page=2', Storefront);
+    await harness.navigateByUrl('/boutique/bureaux/direction?page=2', Storefront);
     expect(resolve).toHaveBeenLastCalledWith(['bureaux', 'direction'], { page: '2' });
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Direction');
+  });
+
+  it.each([
+    ['/bureaux', categoryContent()],
+    ['/bureaux/direction', categoryContent(child)],
+    ['/bureaux/bureau-bois', productContent()],
+    ['/bureaux/direction/bureau-bois', productContent(child)],
+  ] as const)('redirects legacy %s while preserving query and fragment', async (url, content) => {
+    resolve.mockReturnValue(of(content));
+    await harness.navigateByUrl(`${url}?page=2&q=bois#details`, Storefront);
+    expect(TestBed.inject(Router).url).toBe(`/boutique${url}?page=2&q=bois#details`);
+    expect(resolve).toHaveBeenCalledWith(url.slice(1).split('/'), { page: '2', q: 'bois' });
   });
 
   it('shows a real not-found view for an invalid hierarchy', async () => {
@@ -117,10 +129,10 @@ describe('Hierarchical storefront routes', () => {
 
   it('surfaces API errors and can retry the same URL', async () => {
     resolve.mockReturnValue(throwError(() => new ApiError('server', 503, 'Service indisponible')));
-    await harness.navigateByUrl('/bureaux', Storefront);
+    await harness.navigateByUrl('/boutique/bureaux', Storefront);
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain('indisponible');
     resolve.mockReturnValue(of(categoryContent()));
-    await TestBed.inject(Router).navigateByUrl('/bureaux', { onSameUrlNavigation: 'reload' });
+    await TestBed.inject(Router).navigateByUrl('/boutique/bureaux', { onSameUrlNavigation: 'reload' });
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Bureaux');
   });
@@ -139,16 +151,16 @@ describe('Hierarchical storefront routes', () => {
     expect(shop).toHaveBeenCalledWith({});
     expect(resolve).not.toHaveBeenCalled();
     expect(harness.routeNativeElement?.querySelectorAll('.category-sub-card')).toHaveLength(1);
-    expect(harness.routeNativeElement?.querySelector('.category-sub-card')?.getAttribute('href')).toBe('/bureaux');
+    expect(harness.routeNativeElement?.querySelector('.category-sub-card')?.getAttribute('href')).toBe('/boutique/bureaux');
     expect(harness.routeNativeElement?.querySelector('.product-title')?.getAttribute('href'))
-      .toBe('/bureaux/direction/bureau-bois');
+      .toBe('/boutique/bureaux/direction/bureau-bois');
     expect(harness.routeNativeElement?.textContent).toContain('Explorer les catégories');
     expect(harness.routeNativeElement?.textContent).toContain('Nouveaux produits');
     expect(harness.routeNativeElement?.querySelector('app-catalog-filters')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('input[name="cat"][value="bureaux"]')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('input[name="sub"][value="direction"]')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('select option[value=""]')?.textContent).toContain('Plus récents');
-    expect(TestBed.inject(Title).getTitle()).toBe("Boutique | L'Art du Meuble Office");
+    expect(TestBed.inject(Title).getTitle()).toBe('Boutique');
     expect(harness.routeNativeElement?.querySelector('a[aria-label="Page 2"]')?.getAttribute('href'))
       .toBe('/boutique?page=2');
 

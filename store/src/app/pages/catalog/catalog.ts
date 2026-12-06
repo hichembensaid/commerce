@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Title } from '@angular/platform-browser';
+import { SiteSeoService } from '../../core/site-seo.service';
 import { CatalogQuery, filterProducts, PER_PAGE, parseQuery, SortKey, toParams } from '../../core/catalog-query';
 import { FilterPanel } from '../../core/filter-panel';
 import { CATEGORIES } from '../../data/categories';
@@ -25,7 +25,7 @@ const plural = (count: number) => `${count} produit${count > 1 ? 's' : ''}`;
 })
 export class Catalog {
   private readonly router = inject(Router);
-  private readonly title = inject(Title);
+  private readonly seo = inject(SiteSeoService);
   private readonly route = inject(ActivatedRoute);
   protected readonly filterPanel = inject(FilterPanel);
   protected readonly categories = CATEGORIES;
@@ -97,8 +97,8 @@ export class Catalog {
   });
 
   constructor() {
-    effect(() => {
-      this.title.setTitle(this.flash ? "Ventes flash | L'Art du Meuble Office" : `${this.hero().title} | L'Art du Meuble Office`);
+    effect(onCleanup => {
+      onCleanup(this.seo.setPage({ title: this.flash ? 'Ventes flash' : this.hero().title }));
     });
     // Ferme le panneau mobile quand l'URL change, et à la fermeture de la page.
     effect(() => {

@@ -14,7 +14,7 @@ describe('Sidenav categories', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [Sidenav],
-      providers: [provideRouter([{ path: ':parent', component: Sidenav }]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([{ path: 'boutique/:parent', component: Sidenav }]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -42,9 +42,9 @@ describe('Sidenav categories', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(element.querySelectorAll('.dropdown-trigger-btn')).toHaveLength(1);
-    expect(element.querySelector('a[href="/bureaux"]')?.textContent).toContain('Bureaux');
+    expect(element.querySelector('a[href="/boutique/bureaux"]')?.textContent).toContain('Bureaux');
     expect(Array.from(element.querySelectorAll('a'), (link) => link.getAttribute('href')))
-      .toContain('/bureaux/direction');
+      .toContain('/boutique/bureaux/direction');
     const trigger = element.querySelector<HTMLElement>('.dropdown-trigger-btn')!;
     const children = element.querySelector<HTMLElement>('#sidenav-subs-bureaux')!;
     expect(children.style.display).toBe('none');
@@ -52,7 +52,7 @@ describe('Sidenav categories', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(children.style.display).toBe('block');
-    element.querySelector<HTMLAnchorElement>('a[href="/bureaux"]')!.click();
+    element.querySelector<HTMLAnchorElement>('a[href="/boutique/bureaux"]')!.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.open()).toBe(false);
     fixture.componentRef.setInput('open', false);

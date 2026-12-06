@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BlogLayout, BlogPost } from '../../core/models/blog';
+import { BlogLayout } from '../../core/models/blog';
+import { BlogEntry } from '../../core/data/blog.api';
 
 @Component({
   selector: 'app-blog-card',
@@ -10,13 +11,8 @@ import { BlogLayout, BlogPost } from '../../core/models/blog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlogCard {
-  readonly post = input.required<BlogPost>();
+  readonly post = input.required<BlogEntry>();
   readonly layout = input<BlogLayout>('grid');
-  readonly link = input('/blog/article');
+  protected readonly link = computed(() => ['/blog', this.post().categorySlug, this.post().slug]);
 
-  protected readonly variant = computed(() => this.post()[this.layout()]);
-
-  protected noop(event: Event): void {
-    event.preventDefault();
-  }
 }

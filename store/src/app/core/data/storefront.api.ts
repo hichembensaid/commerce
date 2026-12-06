@@ -95,7 +95,7 @@ export function mapStorefrontProduct(
   };
 }
 
-function mapCategorizedProduct(product: StrapiProduct, origin: string): Product {
+export function mapCategorizedProduct(product: StrapiProduct, origin: string): Product {
   const child = product.categories?.find((category) => category.parent);
   const root = child?.parent ?? product.categories?.[0];
   if (!root) throw new Error('Un produit public doit appartenir à une catégorie visible.');
