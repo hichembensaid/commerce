@@ -51,6 +51,7 @@ export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<
 
   return {
     externalId: value('externalId'), orderStatus: value('orderStatus') || 'pending',
+    fiscalId: value('fiscalId'), cin: value('cin'),
     paymentMethod: value('paymentMethod'), subtotal: centsToEuros(data.subtotalCents),
     total: centsToEuros(data.totalCents), customer: jsonText(data.customer, {}),
     shipping: jsonText(data.shipping, {}), items: jsonText(data.items, []),
@@ -191,5 +192,9 @@ export function formData(resource: ResourceKey, values: Record<string, FieldValu
     sortOrder: Number(values.sortOrder || 0), isActive: Boolean(values.isActive),
   };
 
-  return { orderStatus: values.orderStatus };
+  const fiscalId = optionalString('fiscalId');
+  const cin = optionalString('cin');
+  if (fiscalId && fiscalId.length > 30) throw new Error('Le matricule fiscal ne doit pas dépasser 30 caractères.');
+  if (cin && !/^[0-9]{8}$/.test(cin)) throw new Error('La CIN doit contenir exactement 8 chiffres.');
+  return { orderStatus: values.orderStatus, fiscalId, cin };
 }

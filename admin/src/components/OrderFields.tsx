@@ -1,5 +1,6 @@
 import type { Entry } from '../api';
-import type { FieldValue } from './formFields';
+import { FormField, type FieldValue } from './formFields';
+import DeliveryNoteDownload from './DeliveryNoteDownload';
 
 type StatusHistoryItem = { from: string; status: string; date: string };
 
@@ -45,12 +46,18 @@ export default function OrderFields({ values, setValue, entry }: {
         <OrderDescription label="Email" value={firstText(customer, ['email'])} />
         <OrderDescription label="Téléphone" value={firstText(customer, ['phone', 'telephone'])} />
         <OrderDescription label="Adresse" value={shippingAddress} />
+        <FormField label="Matricule fiscal (facultatif)" name="fiscalId" value={values.fiscalId} onChange={setValue} placeholder="Ex : 1234567/A/M/000" />
+        <FormField label="CIN (facultatif)" name="cin" value={values.cin} onChange={setValue} placeholder="8 chiffres" />
       </div>
     </section>
 
     <section className="order-card field-wide">
       <h3>Livraison</h3>
       <OrderDescription label="Mode de livraison" value={shippingMode} />
+      <OrderDescription label="Adresse" value={firstText(shipping, ['address'])} />
+      <OrderDescription label="Ville" value={firstText(shipping, ['city'])} />
+      <OrderDescription label="Gouvernorat" value={firstText(shipping, ['governorate'])} />
+      <OrderDescription label="Remarque" value={firstText(shipping, ['note'])} />
     </section>
 
     <section className="order-card field-wide">
@@ -91,6 +98,7 @@ export default function OrderFields({ values, setValue, entry }: {
         </ol>
       ) : <p className="form-section-note">Aucun historique disponible.</p>}
     </section>
+    {entry && <DeliveryNoteDownload entry={entry} />}
   </>;
 }
 

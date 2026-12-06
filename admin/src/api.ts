@@ -12,6 +12,7 @@ export type Entry = {
   createdAt?: string; updatedAt?: string; externalId?: string; orderStatus?: string;
   paymentMethod?: unknown; paymentStatus?: unknown; customer?: unknown; shipping?: unknown;
   items?: unknown; statusHistory?: unknown; categories?: unknown; parent?: unknown;
+  fiscalId?: string | null; cin?: string | null;
   isActive?: boolean; sortOrder?: unknown; metaTitle?: unknown; metaDescription?: unknown;
   [key: string]: unknown;
 };
