@@ -156,7 +156,7 @@ async function products() {
     const price = Number(r.price);
     const promo = promoOf.get(r.id);
     let priceCents = Math.round(price * 100);
-    let originalPriceCents = null, discountPercent = 0, discountEndDate = null;
+    let originalPriceCents = priceCents, discountPercent = 0, discountEndDate = null;
     if (promo && price > 0) {
       const reduction = Number(promo.reduction);
       const off = promo.reduction_type === 'percentage' ? price * reduction : reduction;
