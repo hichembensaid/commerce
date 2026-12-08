@@ -11,6 +11,7 @@ const sections: { title: string; fields: Field[] }[] = [
     { name: 'tagline', label: 'Slogan' },
     { name: 'currency', label: 'Devise', placeholder: 'DT' },
     { name: 'copyright', label: 'Mention de copyright' },
+    { name: 'siteUrl', label: 'URL publique du site (sitemap, robots.txt, llms.txt)', type: 'url', placeholder: 'http://localhost:4200' },
   ] },
   { title: 'Contact', fields: [
     { name: 'email', label: 'E-mail', type: 'email' },

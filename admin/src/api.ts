@@ -180,6 +180,10 @@ export async function getSettings() {
 export async function updateSettings(data: Record<string, unknown>) {
   return (await request<{ data: Settings }>('/setting', { method: 'PUT', body: JSON.stringify({ data }) })).data;
 }
+export type SitemapUrl = { path: string; lastmod?: string; changefreq: string; priority: string };
+export async function getSitemapUrls() {
+  return (await request<{ data: SitemapUrl[] }>('/seo/sitemap-urls')).data;
+}
 
 export function getOverview() {
   return Promise.all([getEntries('products'), getEntries('categories'), getEntries('orders')]);
