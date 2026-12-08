@@ -55,7 +55,8 @@ function formValues(entry: HomeEntry | null): HomeForm {
 
 function payload(form: HomeForm): Record<string, unknown> {
   const copy = (value: HomeCopy) => ({ eyebrow: value.eyebrow, title: value.title, description: value.description });
-  const button = (value: HomeButton) => ({ label: value.label, link: value.link });
+  // Le schéma Strapi refuse les espaces dans un lien : on les encode (ex. « ?q=Salles à Manger » → « ?q=Salles%20à%20Manger »).
+  const button = (value: HomeButton) => ({ label: value.label, link: value.link.trim().replace(/\s+/g, '%20') });
   return {
     popularTerms: form.popularTerms.map(button),
     homeIntro: { ...copy(form.homeIntro), primaryButton: button(form.homeIntro.primaryButton), secondaryButton: button(form.homeIntro.secondaryButton) },

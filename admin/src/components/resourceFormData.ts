@@ -1,7 +1,13 @@
 import type { Entry, ResourceKey } from '../api';
 import { imageUrls, type FieldValue } from './formFields';
 import { categoryParentId, relationDocumentIds } from './resourceUtils';
-import { blocksToText, textToBlocks } from './blogContent';
+import { blocksToText, htmlToBlocks, looksLikeHtml, textToBlocks } from './blogContent';
+
+function descriptionToJson(description: unknown) {
+  return JSON.stringify(Array.isArray(description) ? description
+    : typeof description === 'string'
+      ? (looksLikeHtml(description) ? htmlToBlocks(description) : textToBlocks(description)) : []);
+}
 
 export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<string, FieldValue> {
   const data: Partial<Entry> = entry ?? {};
@@ -15,7 +21,7 @@ export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<
     isActive: data.isActive !== false, image: value('image'),
     images: Array.isArray(data.images) ? data.images.join('\n') : '',
     tags: Array.isArray(data.tags) ? data.tags.join(', ') : '',
-    description: value('description'),
+    description: descriptionToJson(data.description),
     metaTitle: value('metaTitle'), metaDescription: value('metaDescription'),
   };
 
@@ -45,7 +51,7 @@ export function initialFormValues(resource: ResourceKey, entry?: Entry): Record<
   if (resource === 'categories') return {
     name: value('name'), slug: value('slug'),
     parent: categoryParentId(data), externalId: value('externalId'), sortOrder: value('sortOrder') || '0',
-    image: value('image'), icon: value('icon'), description: value('description'), isActive: data.isActive !== false,
+    image: value('image'), icon: value('icon'), description: descriptionToJson(data.description), isActive: data.isActive !== false,
     metaTitle: value('metaTitle'), metaDescription: value('metaDescription'),
   };
 
@@ -138,7 +144,7 @@ export function formData(resource: ResourceKey, values: Record<string, FieldValu
     return {
     title: String(values.title ?? '').trim(),
     slug: optionalString('slug'), externalId: optionalString('externalId'),
-    description: optionalString('description'), metaTitle: optionalString('metaTitle'),
+    description: JSON.parse(String(values.description || '[]')), metaTitle: optionalString('metaTitle'),
     metaDescription: optionalString('metaDescription'), image: optionalString('image'),
     images: imageUrls(values.images), priceCents: euros('price'),
     originalPriceCents: euros('originalPrice'), stockStatus: values.stockStatus, stockQuantity, isActive: Boolean(values.isActive),
@@ -187,7 +193,7 @@ export function formData(resource: ResourceKey, values: Record<string, FieldValu
   if (resource === 'categories') return {
     name: String(values.name ?? '').trim(),
     parent: optionalString('parent'), slug: optionalString('slug'), externalId: optionalString('externalId'),
-    description: optionalString('description'), metaTitle: optionalString('metaTitle'),
+    description: JSON.parse(String(values.description || '[]')), metaTitle: optionalString('metaTitle'),
     metaDescription: optionalString('metaDescription'), image: optionalString('image'), icon: optionalString('icon'),
     sortOrder: Number(values.sortOrder || 0), isActive: Boolean(values.isActive),
   };

@@ -159,10 +159,12 @@ function Leaf({ attributes, children, leaf }: RenderLeafProps) {
   return <span {...attributes} style={style}>{leaf.code ? <code>{children}</code> : children}</span>;
 }
 
-export default function PageContentEditor({ value, onChange, disabled = false }: {
+export default function PageContentEditor({ value, onChange, disabled = false, label = 'Contenu', placeholder = 'Rédigez le contenu de la page…' }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  label?: string;
+  placeholder?: string;
 }) {
   const [editor] = useState(() => {
     const instance = withHistory(withReact(createEditor()));
@@ -176,7 +178,7 @@ export default function PageContentEditor({ value, onChange, disabled = false }:
     return blocks.length ? blocks : emptyContent();
   });
   return <div className="form-field field-wide">
-    <span id="page-content-label">Contenu</span>
+    <span id="page-content-label">{label}</span>
     <div className={`page-rich-editor${disabled ? ' is-disabled' : ''}`}>
       <Slate editor={editor} initialValue={initialValue} onChange={nodes => {
         if (editor.operations.some(operation => operation.type !== 'set_selection')) {
@@ -187,7 +189,7 @@ export default function PageContentEditor({ value, onChange, disabled = false }:
       }}>
         <Toolbar disabled={disabled} />
         <Editable className="page-rich-body" aria-labelledby="page-content-label" aria-multiline readOnly={disabled}
-          placeholder="Rédigez le contenu de la page…" renderElement={Block} renderLeaf={Leaf}
+          placeholder={placeholder} renderElement={Block} renderLeaf={Leaf}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey && editor.selection && Range.isCollapsed(editor.selection)) {
               const entry = Editor.above(editor, { match: node => Element.isElement(node) && Editor.isBlock(editor, node), mode: 'lowest' });

@@ -39,3 +39,70 @@ export function textToBlocks(text: string) {
     return { type: 'paragraph', children: [textNode(lines.join('\n'))] };
   });
 }
+
+type Marks = { bold?: boolean; italic?: boolean; underline?: boolean; strikethrough?: boolean; code?: boolean };
+type Inline = Record<string, unknown>;
+
+const markByTag: Record<string, keyof Marks> = {
+  STRONG: 'bold', B: 'bold', EM: 'italic', I: 'italic', U: 'underline',
+  S: 'strikethrough', DEL: 'strikethrough', STRIKE: 'strikethrough', CODE: 'code',
+};
+
+function inlineNodes(parent: Node, marks: Marks = {}): Inline[] {
+  const out: Inline[] = [];
+  parent.childNodes.forEach((node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const value = (node.textContent ?? '').replace(/\s+/g, ' ');
+      if (value) out.push({ type: 'text', text: value, ...marks });
+    } else if (node instanceof HTMLElement) {
+      if (node.tagName === 'BR') out.push({ type: 'text', text: '\n', ...marks });
+      else if (node.tagName === 'A') {
+        const url = node.getAttribute('href') ?? '';
+        const children = inlineNodes(node, marks);
+        if (/^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(url) && children.length) out.push({ type: 'link', url, children });
+        else out.push(...children);
+      } else out.push(...inlineNodes(node, markByTag[node.tagName] ? { ...marks, [markByTag[node.tagName]]: true } : marks));
+    }
+  });
+  return out;
+}
+
+const withText = (nodes: Inline[]) => (nodes.length ? nodes : [textNode('')]);
+const isBlank = (nodes: Inline[]) => nodes.every((n) => n.type === 'text' && !String(n.text).trim());
+
+export function htmlToBlocks(html: string): unknown[] {
+  const root = new DOMParser().parseFromString(html, 'text/html').body;
+  const blocks: unknown[] = [];
+  let loose: Inline[] = [];
+  const flush = () => {
+    if (!isBlank(loose)) blocks.push({ type: 'paragraph', children: loose });
+    loose = [];
+  };
+  const list = (el: HTMLElement) => ({
+    type: 'list', format: el.tagName === 'OL' ? 'ordered' : 'unordered',
+    children: Array.from(el.children).filter((li) => li.tagName === 'LI')
+      .map((li) => ({ type: 'list-item', children: withText(inlineNodes(li)) })),
+  });
+  const walk = (parent: Node) => parent.childNodes.forEach((node) => {
+    if (!(node instanceof HTMLElement)) {
+      if (node.nodeType === Node.TEXT_NODE) loose.push(...inlineNodes({ childNodes: [node] } as unknown as Node));
+      return;
+    }
+    const tag = node.tagName;
+    if (/^H[1-6]$/.test(tag)) { flush(); blocks.push({ type: 'heading', level: Number(tag[1]), children: withText(inlineNodes(node)) }); }
+    else if (tag === 'P') { flush(); const c = inlineNodes(node); if (!isBlank(c)) blocks.push({ type: 'paragraph', children: c }); }
+    else if (tag === 'UL' || tag === 'OL') { flush(); blocks.push(list(node)); }
+    else if (tag === 'BLOCKQUOTE') { flush(); blocks.push({ type: 'quote', children: withText(inlineNodes(node)) }); }
+    else if (tag === 'PRE') { flush(); blocks.push({ type: 'code', children: [textNode(node.textContent ?? '')] }); }
+    else if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE') { flush(); walk(node); flush(); }
+    else if (tag === 'IMG' || tag === 'SCRIPT' || tag === 'STYLE') { /* ignoré */ }
+    else loose.push(...inlineNodes({ childNodes: [node] } as unknown as Node));
+  });
+  walk(root);
+  flush();
+  return blocks.length ? blocks : [{ type: 'paragraph', children: [textNode('')] }];
+}
+
+export function looksLikeHtml(value: string) {
+  return /<\/?[a-z][\s\S]*>/i.test(value);
+}

@@ -2,6 +2,7 @@ import type { Entry } from '../api';
 import { FormField, FormSection, ImageUploadField, type FieldValue } from './formFields';
 import { categoryParentId, recordString } from './resourceUtils';
 import { hasActiveDiscountEnd } from './resourceFormData';
+import PageContentEditor from './PageContentEditor';
 import RelatedProductsPicker, { type RelatedProduct } from './RelatedProductsPicker';
 
 export default function ProductFields({
@@ -28,7 +29,8 @@ export default function ProductFields({
       <FormField label="Slug" name="slug" value={values.slug} onChange={setValue} placeholder="ex. fauteuil-en-chene" />
       <FormField label="Référence externe" name="externalId" value={values.externalId} onChange={setValue} />
       <FormField label="Tags (séparés par des virgules)" name="tags" value={values.tags} onChange={setValue} />
-      <FormField label="Description" name="description" value={values.description} onChange={setValue} multiline />
+      <PageContentEditor label="Description" placeholder="Décrivez le produit…"
+        value={String(values.description || '[]')} onChange={value => setValue('description', value)} />
     </FormSection>
     <FormSection title="Prix et disponibilité">
       <FormField label="Prix initial (DT)" name="originalPrice" value={values.originalPrice} onChange={setValue} type="number" step="0.01" min="0" />
