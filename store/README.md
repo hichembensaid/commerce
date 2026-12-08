@@ -1,5 +1,17 @@
 # Store
 
+## Presentation des produits sans notes
+
+Les fiches produits et les cartes (catalogue, promotions, recherche, favoris et
+produits similaires) affichent une seule etoile decorative avec le message
+« Un meuble pour sublimer votre interieur ». Ce message editorial n'est ni une
+note ni un avis client, et ne contient aucun lien vers une section d'avis.
+
+Les filtres par note et le tri « Meilleures notes » ne sont plus proposes.
+Les anciens parametres `rating` et `sort=rating` sont ignores par la boutique :
+ils ne filtrent plus les resultats et ne sont plus transmis a l'API.
+Les donnees de notes existantes dans Strapi et les favoris locaux sont conservees.
+
 ## Favoris locaux
 
 Les coeurs des cartes ajoutent ou retirent le produit sans quitter la page.
@@ -109,16 +121,15 @@ ce meme endpoint (`categories` et `subcategories`). Il reste visible sur desktop
 et s'ouvre par le bouton de l'en-tete sur mobile. Les changements s'appliquent
 directement sur desktop ; « Voir les produits » les valide sur mobile.
 Les parametres d'URL `cat` (slug racine), `sub` (un ou plusieurs enfants),
-`min`, `max` (DT), `rating` (0/4/5), `q` et `sort` sont transmis au serveur
+`min`, `max` (DT), `q` et `sort` sont transmis au serveur
 (`q` devient `search`, les enfants sont separes par des virgules pour l'API).
 Sans `cat`, un `sub` permet de retrouver sa racine ; les enfants selectionnes
 doivent tous appartenir a la meme racine visible. Une categorie inconnue,
 masquee ou une combinaison incoherente est rejetee avec HTTP 400.
-Prix, note et recherche se combinent avec la categorie avant le calcul des
+Prix et recherche se combinent avec la categorie avant le calcul des
 totaux et la pagination. Les prix filtres et tries sont les prix effectifs en
 centimes, remises expirees exclues. Les tris sont : plus recents (par defaut),
-prix croissant, prix decroissant et meilleures notes. Un produit sans note ne
-satisfait pas le filtre 4/5 ; un prix nul est exclu des plages de prix et place
+prix croissant et prix decroissant. Un prix absent est exclu des plages de prix et place
 en fin des tris par prix.
 La pagination conserve les filtres ; leur modification, la recherche ou le tri
 ramene a la premiere page. L'URL restaure la selection apres rafraichissement.
