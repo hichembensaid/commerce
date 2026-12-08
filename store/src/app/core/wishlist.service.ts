@@ -1,4 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Product } from './models/product';
 import { PRODUCTS } from '../data/products';
 
@@ -65,6 +66,7 @@ export class WishlistService {
   }
 
   private load(): Product[] {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return []; // pas de localStorage côté serveur (SSR)
     try {
       const saved = localStorage.getItem(KEY);
       if (saved === null) return [];

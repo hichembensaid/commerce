@@ -1,4 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+﻿import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { OrdersApi } from './data/orders.api';
 
@@ -55,6 +56,7 @@ function isValid(item: unknown): item is CartItem {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly orders = inject(OrdersApi);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly state = signal<CartItem[]>(this.load());
 
   readonly items = this.state.asReadonly();
@@ -109,10 +111,16 @@ export class CartService {
 
   private pendingRequest: { fingerprint: string; requestId: string } | null = null;
 
+  /** localStorage n'existe pas côté serveur (SSR). */
+  private get storage(): Storage | null {
+    return this.browser ? localStorage : null;
+  }
+
+
   private requestId(fingerprint: string): string {
     if (!this.pendingRequest) {
       try {
-        const saved: unknown = JSON.parse(localStorage.getItem(REQUEST_KEY) ?? 'null');
+        const saved: unknown = JSON.parse(this.storage?.getItem(REQUEST_KEY) ?? 'null');
         if (saved && typeof saved === 'object' && 'fingerprint' in saved && 'requestId' in saved
           && typeof saved.fingerprint === 'string' && typeof saved.requestId === 'string'
           && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.requestId)) {
@@ -136,8 +144,8 @@ export class CartService {
 
   private load(): CartItem[] {
     try {
-      const saved = localStorage.getItem(CART_KEY);
-      if (saved === null) {
+      const saved = this.storage?.getItem(CART_KEY);
+      if (saved == null) {
         return [];
       }
       const parsed: unknown = JSON.parse(saved);
@@ -152,7 +160,7 @@ export class CartService {
 
   private loadOrder(): Order | null {
     try {
-      const parsed = JSON.parse(localStorage.getItem(ORDER_KEY) ?? 'null') as Order | null;
+      const parsed = JSON.parse(this.storage?.getItem(ORDER_KEY) ?? 'null') as Order | null;
       return parsed && Array.isArray(parsed.items) && parsed.customer && parsed.shipping ? parsed : null;
     } catch (error) {
       console.warn('Impossible de restaurer la derniere commande.', error);
@@ -162,7 +170,7 @@ export class CartService {
 
   private write(key: string, value: unknown): void {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      this.storage?.setItem(key, JSON.stringify(value));
     } catch (error) {
       console.warn('Le stockage local est indisponible ; les donnees restent en memoire.', error);
     }

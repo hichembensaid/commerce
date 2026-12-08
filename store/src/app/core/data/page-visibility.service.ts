@@ -34,11 +34,21 @@ export class PageVisibilityService {
     this.refresh();
   }
 
+  /** `document.baseURI` n'est pas implémenté par le DOM serveur (SSR) : repli sur la racine du site (<base href="/">). */
+  private get baseUri(): string {
+    try {
+      return this.document.baseURI;
+    } catch {
+      return 'http://localhost/';
+    }
+  }
+
   isVisible(href: string): boolean {
-    if (!URL.canParse(href, this.document.baseURI)) return true;
-    const url = new URL(href, this.document.baseURI);
-    if (url.origin !== new URL(this.document.baseURI).origin) return true;
-    const basePath = new URL('.', this.document.baseURI).pathname;
+    const baseUri = this.baseUri;
+    if (!URL.canParse(href, baseUri)) return true;
+    const url = new URL(href, baseUri);
+    if (url.origin !== new URL(baseUri).origin) return true;
+    const basePath = new URL('.', baseUri).pathname;
     const path = url.pathname.startsWith(basePath) ? `/${url.pathname.slice(basePath.length)}` : url.pathname;
     const segments = this.router.parseUrl(path.replace(/\/+$/, '')).root.children['primary']?.segments;
     if (segments?.length !== 1 || !PAGE_SLUGS.has(segments[0].path)) return true;

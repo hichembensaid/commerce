@@ -1,7 +1,8 @@
 // Valeurs publiques uniquement : tout ce fichier est visible dans le navigateur. Aucun secret ni token ici.
 export const environment = {
   production: true,
-  /** Même origine que le site : le reverse proxy (nginx) route /api et /uploads vers Strapi. */
-  apiUrl: '/api',
-  mediaUrl: '',
+  /** Production : l'API Strapi est sur son propre domaine (CORS autorise https://www.lart-du-meuble.tn). */
+  apiUrl: 'https://api.lart-du-meuble.tn/api',
+  /** Origine des médias (/uploads/...). */
+  mediaUrl: 'https://api.lart-du-meuble.tn',
 };

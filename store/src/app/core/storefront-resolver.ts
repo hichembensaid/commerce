@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, REQUEST, RESPONSE_INIT } from '@angular/core';
 import { CanMatchFn, ResolveFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { HeaderConfig } from '../layout/header/header';
@@ -42,8 +42,12 @@ export function storefrontHeader(content: StorefrontContent): HeaderConfig {
   };
 }
 
-export const storefrontResolver: ResolveFn<StorefrontRouteData> = (route) => {
+export const storefrontResolver: ResolveFn<StorefrontRouteData> = (route, state) => {
   const api = inject(StorefrontApi);
+  const request = inject(REQUEST, { optional: true });
+  const responseInit = inject(RESPONSE_INIT, { optional: true });
+  // Redirection en cours (ex. /dd → /boutique/dd) : l'URL demandée au serveur n'est pas l'URL résolue.
+  const redirected = request ? (() => { const url = new URL(request.url); return url.pathname + url.search !== state.url.split('#')[0]; })() : false;
   const promotions = route.routeConfig?.path === 'promotions';
   const source = promotions
     ? api.shop({ ...route.queryParams, promotions: 'true' })
@@ -58,14 +62,22 @@ export const storefrontResolver: ResolveFn<StorefrontRouteData> = (route) => {
         crumbs: [{ label: 'Accueil', link: '/' }, { label: 'Ventes flash', link: '' }],
       } : storefrontHeader(content),
     })),
-    catchError((error: unknown) => of<StorefrontRouteData>({
-      status: 'error',
-      error: toApiError(error),
-      header: {
-        title: toApiError(error).kind === 'not-found' ? 'Page introuvable' : 'Chargement impossible',
-        back: '/',
-        crumbs: [{ label: 'Accueil', link: '/' }],
-      },
-    })),
+    catchError((error: unknown) => {
+      // SSR : vrai code HTTP pour les robots (404 produit/catégorie inconnu, 503 si l'API est indisponible).
+      // Pas de code d'erreur si la navigation vient d'une redirection (ex. /dd → /boutique/dd) : le serveur
+      // répond alors par une redirection (302), et c'est la page finale qui renverra le 404.
+      if (responseInit && !redirected) {
+        responseInit.status = toApiError(error).kind === 'not-found' ? 404 : 503;
+      }
+      return of<StorefrontRouteData>({
+        status: 'error',
+        error: toApiError(error),
+        header: {
+          title: toApiError(error).kind === 'not-found' ? 'Page introuvable' : 'Chargement impossible',
+          back: '/',
+          crumbs: [{ label: 'Accueil', link: '/' }],
+        },
+      });
+    }),
   );
 };

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, PLATFORM_ID, signal } from '@angular/core';
 
 @Component({
   selector: 'app-connection-status',
@@ -15,8 +16,9 @@ import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConnectionStatus implements OnDestroy {
-  protected readonly online = signal(navigator.onLine);
-  protected readonly visible = signal(!navigator.onLine);
+  private readonly isOnline = !isPlatformBrowser(inject(PLATFORM_ID)) || navigator.onLine;
+  protected readonly online = signal(this.isOnline);
+  protected readonly visible = signal(!this.isOnline);
   private hideTimer?: ReturnType<typeof setTimeout>;
 
   protected setOnline(online: boolean): void {

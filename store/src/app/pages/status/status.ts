@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, RESPONSE_INIT } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SiteSettingsService } from '../../core/data/site-settings.service';
 
@@ -12,8 +12,14 @@ import { SiteSettingsService } from '../../core/data/site-settings.service';
 })
 export class Status {
   protected readonly site = inject(SiteSettingsService);
-  protected readonly offline = inject(ActivatedRoute).snapshot.data['status'] === 'offline';
+  private readonly status = inject(ActivatedRoute).snapshot.data['status'];
+  protected readonly offline = this.status === 'offline';
 
+  constructor() {
+    // SSR : renvoie un vrai code HTTP 404 aux robots (pas un « soft 404 »).
+    const responseInit = inject(RESPONSE_INIT, { optional: true });
+    if (responseInit && this.status === 'not-found') responseInit.status = 404;
+  }
   protected reload(): void {
     window.location.reload();
   }

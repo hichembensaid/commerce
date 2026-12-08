@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
+import { breadcrumbJsonLd, productJsonLd } from '../../core/seo-jsonld';
 import { SiteSeoService } from '../../core/site-seo.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
@@ -39,6 +41,7 @@ export class Storefront {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly seo = inject(SiteSeoService);
+  private readonly settings = inject(SiteSettingsService);
   protected readonly state = toSignal(
     this.route.data.pipe(map((data) => data['storefront'] as StorefrontRouteData)),
   );
@@ -64,9 +67,22 @@ export class Storefront {
         }));
         return;
       }
+      const content = state.status === 'success' ? state.content : undefined;
+      const absolute = (url: string) => this.seo.absolute(url);
+      const currentPath = this.router.url.split(/[?#]/)[0];
+      const pageUrl = absolute(product?.url || currentPath);
+      const crumbs = state.header.crumbs ?? [];
+      const noindex = state.status === 'error';
       onCleanup(this.seo.setPage({
         title: product?.metaTitle || state.header.title,
         description: product?.metaDescription,
+        image: product?.gallery[0] ?? product?.image,
+        type: product ? 'product' : 'website',
+        ...(noindex ? { robots: 'noindex, follow' } : {}),
+        jsonLd: noindex ? [] : [
+          content?.kind === 'product' ? productJsonLd(content, this.settings.currency(), pageUrl, absolute) : null,
+          breadcrumbJsonLd(crumbs, pageUrl, absolute),
+        ],
       }));
     });
   }

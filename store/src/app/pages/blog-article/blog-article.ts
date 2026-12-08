@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, RESPONSE_INIT } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SiteSettingsService } from '../../core/data/site-settings.service';
+import { articleJsonLd, breadcrumbJsonLd } from '../../core/seo-jsonld';
 import { SiteSeoService } from '../../core/site-seo.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, shareReplay, startWith, Subject, switchMap } from 'rxjs';
@@ -28,6 +30,8 @@ export class BlogArticle {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(BlogApi);
   private readonly seo = inject(SiteSeoService);
+  private readonly settings = inject(SiteSettingsService);
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
   private readonly pageHeader = inject(PageHeaderService);
   private readonly refresh = new Subject<void>();
   private readonly state$ = this.route.paramMap.pipe(
@@ -82,20 +86,40 @@ export class BlogArticle {
   );
 
   constructor() {
+    // SSR : vrai 404 si l'article n'existe pas (évite un « soft 404 » indexé).
+    effect(() => {
+      const state = this.state();
+      if (state.status === 'error' && this.responseInit) {
+        this.responseInit.status = state.error.kind === 'not-found' ? 404 : 503;
+      }
+    });
     effect(onCleanup => {
       const article = this.article();
       if (!article) return;
-      const clearMetadata = this.seo.setPage({ title: article.title });
       const categoryLink = `/blog/${article.categorySlug}`;
+      const url = this.seo.absolute(`${categoryLink}/${article.slug}`);
+      const crumbs = [
+        { label: 'Accueil', link: '/' },
+        { label: 'Blog', link: '/blog' },
+        { label: article.category, link: categoryLink },
+        { label: article.title },
+      ];
+      const settings = this.settings.data();
+      const absolute = (value: string) => this.seo.absolute(value);
+      const clearMetadata = this.seo.setPage({
+        title: article.title,
+        description: article.excerpt || undefined,
+        image: article.image || undefined,
+        type: 'article',
+        jsonLd: [
+          articleJsonLd(article, { name: settings?.siteName, logo: settings?.logo }, url, absolute),
+          breadcrumbJsonLd(crumbs, url, absolute),
+        ],
+      });
       const clearHeader = this.pageHeader.set({
         title: article.title,
         back: categoryLink,
-        crumbs: [
-          { label: 'Accueil', link: '/' },
-          { label: 'Blog', link: '/blog' },
-          { label: article.category, link: categoryLink },
-          { label: article.title },
-        ],
+        crumbs,
       });
       onCleanup(() => { clearMetadata(); clearHeader(); });
     });

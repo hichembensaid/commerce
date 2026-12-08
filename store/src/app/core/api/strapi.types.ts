@@ -126,6 +126,7 @@ export interface StrapiSetting extends StrapiEntity {
   currency?: string | null;
   shippingInfo?: string | null;
   copyright?: string | null;
+  siteUrl?: string | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
 }

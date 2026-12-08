@@ -35,6 +35,8 @@ export interface SiteSettings {
   currency: string;
   shippingInfo: string;
   copyright: string;
+  /** URL publique définie dans l'admin (sans slash final) ; vide = origine du serveur. */
+  siteUrl?: string;
   metaTitle: string;
   metaDescription: string;
 }
@@ -232,6 +234,7 @@ export function mapSettings(entry: StrapiSetting, origin = ''): SiteSettings {
     currency: entry.currency || 'DT',
     shippingInfo: entry.shippingInfo ?? '',
     copyright: entry.copyright ?? '',
+    siteUrl: safeUrl(entry.siteUrl).replace(/\/+$/, ''),
     metaTitle: entry.metaTitle ?? '',
     metaDescription: entry.metaDescription ?? '',
   };
