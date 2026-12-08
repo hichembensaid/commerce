@@ -3,11 +3,11 @@ import { RouterLink } from '@angular/router';
 import { Product } from '../../core/models/product';
 import { WishlistService } from '../../core/wishlist.service';
 import { Price } from '../price/price';
-import { Rating } from '../rating/rating';
+import { ProductHighlight } from '../product-highlight/product-highlight';
 
 @Component({
   selector: 'app-product-card-list',
-  imports: [RouterLink, Price, Rating],
+  imports: [RouterLink, Price, ProductHighlight],
   templateUrl: './product-card-list.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,

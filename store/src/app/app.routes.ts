@@ -102,13 +102,15 @@ export const routes: Routes = [
     path: 'promotions',
     title: 'Ventes flash',
     data: { flash: true, header: { title: 'Ventes flash', back: '/', filter: true, crumbs: crumbs({ label: 'Ventes flash' }) } },
-    loadComponent: () => import('./pages/catalog/catalog').then((m) => m.Catalog),
+    resolve: { storefront: storefrontResolver },
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('./pages/storefront/storefront').then((m) => m.Storefront),
   },
   {
+    // Même présentation que /boutique : l'ancienne page de recherche redirige en conservant les paramètres.
     path: 'recherche',
-    title: 'Recherche',
-    data: { header: { title: 'Recherche', back: '/boutique', crumbs: crumbs({ label: 'Recherche' }) } },
-    loadComponent: () => import('./pages/search/search').then((m) => m.Search),
+    pathMatch: 'full',
+    redirectTo: ({ queryParams }) => inject(Router).createUrlTree(['/boutique'], { queryParams }),
   },
   {
     path: 'hors-ligne',

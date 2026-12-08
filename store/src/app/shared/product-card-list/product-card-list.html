@@ -11,7 +11,7 @@
     <div class="product-description">
       <a class="product-title d-block" [routerLink]="product().url ?? '/produit'">{{ product().title }}</a>
       <app-price [price]="product().price" [originalPrice]="product().originalPrice" />
-      <app-rating [rating]="product().rating" [reviews]="product().reviews" [stars]="product().stars ?? 0" />
+      <app-product-highlight />
     </div>
   </div>
 </div>

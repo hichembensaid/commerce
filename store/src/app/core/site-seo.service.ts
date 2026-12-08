@@ -4,7 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { SiteSettingsService } from './data/site-settings.service';
 
-type PageMetadata = { title: string; description?: string; exactTitle?: boolean };
+type PageMetadata = { title: string; description?: string; exactTitle?: boolean; robots?: string };
 
 @Injectable({ providedIn: 'root' })
 export class SiteSeoService {
@@ -40,6 +40,8 @@ export class SiteSeoService {
       const description = page?.description || settings?.metaDescription;
       if (description) this.meta.updateTag({ name: 'description', content: description });
       else this.meta.removeTag('name="description"');
+      if (page?.robots) this.meta.updateTag({ name: 'robots', content: page.robots });
+      else this.meta.removeTag('name="robots"');
       if (settings?.favicon) {
         if (!icons.length && !addedIcon) {
           addedIcon = this.document.createElement('link');

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { descriptionHtml } from '../../core/api/strapi-mappers';
 import { CatalogQuery, parseQuery, SortKey, toParams } from '../../core/catalog-query';
 import { CategoryContent } from '../../core/data/storefront.api';
 import { FilterPanel } from '../../core/filter-panel';
@@ -29,15 +30,16 @@ export class CategoryCatalog {
   protected readonly basePath = computed(() => categoryPath(
     this.content().parent.slug, this.isChild() ? this.content().category.slug : undefined,
   ));
+  protected readonly categoryDescription = computed(() => descriptionHtml(this.content().category.description));
   protected readonly categories = computed<Category[]>(() => {
     const { parent, category, subcategories } = this.content();
     return [{
       slug: parent.slug,
       label: parent.name,
-      description: parent.description ?? '',
+      description: descriptionHtml(parent.description),
       icon: parent.icon || 'ti-layout-grid',
       subs: (this.isChild() ? [category] : subcategories).map((child) => ({
-        slug: child.slug, label: child.name, description: child.description ?? '',
+        slug: child.slug, label: child.name, description: descriptionHtml(child.description),
       })),
     }];
   });
@@ -53,7 +55,6 @@ export class CategoryCatalog {
     { value: '', label: 'Pertinence' },
     { value: 'price-asc', label: 'Prix croissant' },
     { value: 'price-desc', label: 'Prix décroissant' },
-    { value: 'rating', label: 'Meilleures notes' },
   ];
 
   constructor() {

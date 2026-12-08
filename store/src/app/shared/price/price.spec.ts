@@ -49,7 +49,26 @@ describe('Price currency display', () => {
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('p')!.firstChild!.textContent).toBe(price);
-    expect(root.querySelector('span')!.textContent).toBe(originalPrice);
+    expect(root.querySelector('span')?.textContent ?? '').toBe(originalPrice);
+  });
+
+  it.each(['', '260 DT', ' 260 DT '])('hides an absent or identical original price: %s', async originalPrice => {
+    const fixture = await setup('260 DT', originalPrice);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('p')!.textContent).toBe('260 DT');
+    expect(root.querySelector('span')).toBeNull();
+  });
+
+  it('reactively hides and restores the original price when inputs change', async () => {
+    const fixture = await setup('260 DT', '300 DT');
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('span')!.textContent).toBe('300 DT');
+    fixture.componentRef.setInput('price', '300 DT');
+    await fixture.whenStable();
+    expect(root.querySelector('span')).toBeNull();
+    fixture.componentRef.setInput('price', '250 DT');
+    await fixture.whenStable();
+    expect(root.querySelector('span')!.textContent).toBe('300 DT');
   });
 
   it('preserves whitespace and treats the configured suffix as literal text', async () => {

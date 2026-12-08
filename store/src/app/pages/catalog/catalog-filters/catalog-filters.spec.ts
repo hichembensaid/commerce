@@ -21,6 +21,8 @@ describe('CatalogFilters currency display', () => {
     fixture.componentRef.setInput('total', 1);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('input[name="rating"]')).toBeNull();
+    expect(root.textContent).not.toContain('Note minimum');
     expect(root.querySelector('.filter-chip-button.is-active')!.textContent).toBe('100 – 300 DT');
     currency.set('EUR');
     await fixture.whenStable();

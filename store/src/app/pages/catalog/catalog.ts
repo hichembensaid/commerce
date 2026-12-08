@@ -39,7 +39,6 @@ export class Catalog {
     { value: '', label: 'Pertinence' },
     { value: 'price-asc', label: 'Prix croissant' },
     { value: 'price-desc', label: 'Prix décroissant' },
-    { value: 'rating', label: 'Meilleures notes' },
   ];
 
   private readonly params = toSignal(this.route.queryParams, { initialValue: {} });

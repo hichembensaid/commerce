@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_CONFIG } from '../api/api-config';
-import { mapProduct, mediaUrl } from '../api/strapi-mappers';
+import { descriptionHtml, mapProduct, mediaUrl } from '../api/strapi-mappers';
 import { StrapiClient } from '../api/strapi-client';
 import { StrapiCategory, StrapiPagination, StrapiProduct } from '../api/strapi.types';
 import { Product } from '../models/product';
@@ -50,6 +50,7 @@ export type StorefrontResponse =
 type ShopResponse = Omit<ShopContent, 'products'> & { products: StrapiProduct[] };
 
 export interface StorefrontQuery {
+  promotions?: string;
   cat?: string;
   page?: string;
   q?: string;
@@ -66,8 +67,7 @@ function catalogParams(query: StorefrontQuery) {
     search: query.q,
     min: query.min,
     max: query.max,
-    rating: query.rating,
-    sort: query.sort,
+    sort: query.sort === 'rating' ? undefined : query.sort,
     sub: Array.isArray(query.sub) ? query.sub.join(',') : query.sub,
   };
 }
@@ -108,7 +108,7 @@ export class StorefrontApi {
   private readonly origin = inject(API_CONFIG).mediaUrl;
 
   shop(query: StorefrontQuery = {}): Observable<ShopContent> {
-    return this.client.one<ShopResponse>('storefront/catalog', { extra: { ...catalogParams(query), cat: query.cat } }).pipe(
+    return this.client.one<ShopResponse>('storefront/catalog', { extra: { ...catalogParams(query), cat: query.cat, promotions: query.promotions } }).pipe(
       map((response) => ({
         ...response,
         products: response.products.map((product) => mapCategorizedProduct(product, this.origin)),
@@ -134,7 +134,7 @@ export class StorefrontApi {
         ...response,
         product: {
           ...mapStorefrontProduct(product, parent, category, this.origin),
-          description: product.description ?? '',
+          description: descriptionHtml(product.description),
           gallery: gallery.length ? gallery : [PLACEHOLDER],
           categoryLabel: category.name,
           stockStatus: product.stockStatus,

@@ -93,6 +93,10 @@ describe('Hierarchical storefront routes', () => {
       expect(harness.routeNativeElement?.querySelector('.product-title')?.getAttribute('href'))
         .toBe('/boutique/bureaux/direction/bureau-bois');
     } else {
+      expect(harness.routeNativeElement?.querySelector('app-product-highlight')?.textContent)
+        .toBe('Un meuble pour sublimer votre intérieur');
+      expect(harness.routeNativeElement?.querySelector('a[href*="product-reviews"]')).toBeNull();
+      expect(harness.routeNativeElement?.textContent).not.toContain('Aucun avis');
       expect(harness.routeNativeElement?.textContent).toContain('Du bois massif');
       harness.routeNativeElement?.querySelector<HTMLButtonElement>('.cart-form button[type="submit"]')?.click();
       expect(TestBed.inject(CartService).items()).toEqual([expect.objectContaining({ id: 'bureau-bois', price: 150000 })]);
@@ -195,7 +199,8 @@ describe('Hierarchical storefront routes', () => {
     expect(element.querySelector<HTMLInputElement>('input[name="cat"][value="bureaux"]')?.checked).toBe(true);
     expect(element.querySelector<HTMLInputElement>('input[name="sub"][value="direction"]')?.checked).toBe(true);
     expect(element.querySelector<HTMLInputElement>('#filter-price-min')?.value).toBe('100');
-    expect(element.querySelector<HTMLInputElement>('input[name="rating"][value="4"]')?.checked).toBe(true);
+    expect(element.querySelector('input[name="rating"]')).toBeNull();
+    expect(element.querySelector('select option[value="rating"]')).toBeNull();
     expect(element.querySelector<HTMLSelectElement>('select')?.value).toBe('price-asc');
     const next = new URL(element.querySelector('a[aria-label="Page 2"]')!.getAttribute('href')!, 'http://localhost');
     expect(Object.fromEntries(next.searchParams)).toEqual({
@@ -204,7 +209,7 @@ describe('Hierarchical storefront routes', () => {
     expect(element.textContent).not.toContain('Les filtres de la boutique ne sont pas encore disponibles');
   });
 
-  it('applies category, subcategory, price and rating together, resetting pagination and closing the panel', async () => {
+  it('applies category, subcategory and price together, resetting pagination and closing the panel', async () => {
     shop.mockReturnValue(of(shopContent()));
     await harness.navigateByUrl('/boutique?page=2&q=bois&sort=price-desc', Storefront);
     const panel = TestBed.inject(FilterPanel);
@@ -221,12 +226,11 @@ describe('Hierarchical storefront routes', () => {
     change('input[name="sub"][value="direction"]');
     change('#filter-price-min', '100');
     change('#filter-price-max', '2000');
-    change('input[name="rating"][value="4"]');
     element.querySelector('.catalog-filters')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(shop).toHaveBeenLastCalledWith({
-      cat: 'bureaux', sub: ['direction'], min: '100', max: '2000', rating: '4', q: 'bois', sort: 'price-desc',
+      cat: 'bureaux', sub: ['direction'], min: '100', max: '2000', q: 'bois', sort: 'price-desc',
     });
     expect(panel.open()).toBe(false);
     expect(TestBed.inject(Router).url).not.toContain('page=');
@@ -291,10 +295,58 @@ describe('Hierarchical storefront routes', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Nouveaux produits');
   });
 
-  it('keeps the existing promotions page and its filters independent of the shop', async () => {
-    await harness.navigateByUrl('/promotions');
+  it('loads real promotions and preserves the promotions route during sorting, search and pagination', async () => {
+    shop.mockReturnValue(of(shopContent()));
+    await harness.navigateByUrl('/promotions?cat=bureaux', Storefront);
     expect(resolve).not.toHaveBeenCalled();
-    expect(shop).not.toHaveBeenCalled();
+    expect(shop).toHaveBeenLastCalledWith({ cat: 'bureaux', promotions: 'true' });
     expect(harness.routeNativeElement?.querySelector('app-catalog-filters')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Ventes flash');
+    expect(TestBed.inject(Title).getTitle()).toBe('Ventes flash');
+    expect(harness.routeNativeElement?.querySelector('.product-title')?.getAttribute('href'))
+      .toBe('/boutique/bureaux/direction/bureau-bois');
+    expect(harness.routeNativeElement?.querySelector('.category-sub-card')?.getAttribute('href'))
+      .toBe('/promotions?cat=bureaux');
+    expect(harness.routeNativeElement?.querySelector('a[aria-label="Page 2"]')?.getAttribute('href'))
+      .toBe('/promotions?cat=bureaux&page=2');
+    const sort = harness.routeNativeElement!.querySelector<HTMLSelectElement>('select')!;
+    sort.value = 'price-asc';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await harness.fixture.whenStable();
+    expect(shop).toHaveBeenLastCalledWith({ cat: 'bureaux', sort: 'price-asc', promotions: 'true' });
+    expect(TestBed.inject(Router).url).toBe('/promotions?cat=bureaux&sort=price-asc');
+    harness.detectChanges();
+    const search = harness.routeNativeElement!.querySelector<HTMLInputElement>('#shop-search')!;
+    search.value = 'bois';
+    harness.routeNativeElement!.querySelector('form[role="search"]')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    expect(shop).toHaveBeenLastCalledWith({ cat: 'bureaux', sort: 'price-asc', q: 'bois', promotions: 'true' });
+    await harness.navigateByUrl('/promotions?page=2&promotions=false', Storefront);
+    expect(shop).toHaveBeenLastCalledWith({ page: '2', promotions: 'true' });
+  });
+
+  it('shows empty promotions without demo products and keeps resets on the promotions route', async () => {
+    shop.mockReturnValue(of({ ...shopContent(), products: [], pagination: { page: 1, pageSize: 12, total: 0, pageCount: 0 } }));
+    await harness.navigateByUrl('/promotions', Storefront);
+    expect(harness.routeNativeElement?.textContent).toContain('Aucune promotion en cours');
+    expect(harness.routeNativeElement?.querySelector('.product-title')).toBeNull();
+    await harness.navigateByUrl('/promotions?q=absent', Storefront);
+    expect(harness.routeNativeElement?.querySelector('.catalog-empty a')?.getAttribute('href')).toBe('/promotions');
+    harness.routeNativeElement?.querySelector<HTMLAnchorElement>('.catalog-empty a')?.click();
+    await harness.fixture.whenStable();
+    expect(shop).toHaveBeenLastCalledWith({ promotions: 'true' });
+  });
+
+  it('surfaces promotions API failures and retries the same URL', async () => {
+    shop.mockReturnValue(throwError(() => new ApiError('server', 503, 'Service indisponible')));
+    await harness.navigateByUrl('/promotions', Storefront);
+    expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent).toContain('indisponible');
+    shop.mockReturnValue(of(shopContent()));
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button')?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(shop).toHaveBeenLastCalledWith({ promotions: 'true' });
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Ventes flash');
   });
 });

@@ -11,7 +11,7 @@
     </a>
     <a class="product-title" [routerLink]="product().url ?? '/produit'">{{ product().title }}</a>
     <app-price [price]="product().price" [originalPrice]="product().originalPrice" />
-    <app-rating [stars]="product().stars ?? 0" />
+    <app-product-highlight />
     <button class="btn btn-primary btn-sm" type="button" (click)="addToCart()" [disabled]="product().available === false || product().priceCents === null" [attr.aria-label]="'Ajouter ' + product().title + ' au panier'"><i class="ti ti-plus" aria-hidden="true"></i></button>
   </div>
 </div>

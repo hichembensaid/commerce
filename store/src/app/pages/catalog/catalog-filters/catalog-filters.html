@@ -54,17 +54,6 @@
         </div>
       </details>
 
-      <details class="filter-group" [attr.open]="query().rating ? '' : null">
-        <summary>Note minimum</summary>
-        <div class="filter-group-body">
-          <div class="filter-chips">
-            <label class="filter-chip"><input type="radio" name="rating" value="0" [checked]="draft().rating === 0" (change)="setRating(0)"><span>Toutes</span></label>
-            <label class="filter-chip"><input type="radio" name="rating" value="4" [checked]="draft().rating === 4" (change)="setRating(4)"><span>4 <i class="ti ti-star-filled" aria-hidden="true"></i> et plus</span></label>
-            <label class="filter-chip"><input type="radio" name="rating" value="5" [checked]="draft().rating === 5" (change)="setRating(5)"><span>5 <i class="ti ti-star-filled" aria-hidden="true"></i></span></label>
-          </div>
-        </div>
-      </details>
-
       <div class="catalog-filters-foot">
         <p class="catalog-filters-count" role="status">{{ total() }} produit{{ total() > 1 ? 's' : '' }}</p>
         <p class="small text-danger mb-2" role="status" aria-live="polite">{{ error() }}</p>

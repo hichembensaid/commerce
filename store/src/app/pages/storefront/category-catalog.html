@@ -14,8 +14,8 @@
         <div class="category-hero-body">
           <p class="category-hero-eyebrow">{{ isChild() ? data.parent.name : 'Catégorie' }}</p>
           <h1 class="category-hero-title" id="category-title">{{ data.category.name }}</h1>
-          @if (data.category.description) {
-            <div class="category-hero-text" [visiblePageHtml]="data.category.description"></div>
+          @if (categoryDescription()) {
+            <div class="category-hero-text" [visiblePageHtml]="categoryDescription()"></div>
           }
           <span class="category-hero-count">{{ total() }} produit{{ total() > 1 ? 's' : '' }}</span>
         </div>

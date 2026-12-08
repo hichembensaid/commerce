@@ -42,12 +42,28 @@ export class Storefront {
   protected readonly state = toSignal(
     this.route.data.pipe(map((data) => data['storefront'] as StorefrontRouteData)),
   );
+  private readonly searchTerm = toSignal(
+    this.route.queryParamMap.pipe(map((params) => (params.get('q') ?? '').trim().slice(0, 100))),
+    { initialValue: '' },
+  );
 
   constructor() {
     effect((onCleanup) => {
       const state = this.state();
       if (!state) return;
       const product = state.status === 'success' && state.content.kind === 'product' ? state.content.product : undefined;
+      const term = product ? '' : this.searchTerm();
+      if (term) {
+        const total = state.status === 'success' && state.content.kind !== 'product' ? state.content.pagination.total : null;
+        const count = total === null ? '' : total > 0 ? ` ${total} produit${total > 1 ? 's' : ''} correspondent à votre recherche.` : ' Aucun produit trouvé.';
+        onCleanup(this.seo.setPage({
+          title: `Résultats pour « ${term} »`,
+          description: `Résultats de recherche pour « ${term} » : découvrez notre sélection de produits.${count}`,
+          // Les pages de recherche interne ne doivent pas être indexées (contenu dupliqué).
+          robots: 'noindex, follow',
+        }));
+        return;
+      }
       onCleanup(this.seo.setPage({
         title: product?.metaTitle || state.header.title,
         description: product?.metaDescription,

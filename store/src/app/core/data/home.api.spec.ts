@@ -137,7 +137,7 @@ describe('Home API and page', () => {
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    expect(navigate).toHaveBeenCalledWith(['/recherche'], { queryParams: { q: 'canape' } });
+    expect(navigate).toHaveBeenCalledWith(['/boutique'], { queryParams: { q: 'canape' } });
     navigate.mockRestore();
     fixture.destroy();
   });

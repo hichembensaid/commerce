@@ -6,11 +6,11 @@ import { Product } from '../../core/models/product';
 import { WishlistService } from '../../core/wishlist.service';
 import { Countdown } from '../countdown/countdown';
 import { Price } from '../price/price';
-import { Rating } from '../rating/rating';
+import { ProductHighlight } from '../product-highlight/product-highlight';
 
 @Component({
   selector: 'app-product-card-grid',
-  imports: [RouterLink, Countdown, Price, Rating],
+  imports: [RouterLink, Countdown, Price, ProductHighlight],
   templateUrl: './product-card-grid.html',
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,

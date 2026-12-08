@@ -96,10 +96,10 @@ describe('StorefrontApi', () => {
     };
     api.shop(query).subscribe((value) => result = value);
     const request = http.expectOne((req) => req.url === '/api/storefront/catalog');
-    expect(request.request.params.keys().sort()).toEqual(['cat', 'max', 'min', 'page', 'rating', 'search', 'sort', 'sub']);
+    expect(request.request.params.keys().sort()).toEqual(['cat', 'max', 'min', 'page', 'search', 'sort', 'sub']);
     for (const [key, value] of Object.entries({
       page: '2', search: 'bois', cat: 'bureaux', sort: 'price-asc',
-      sub: 'direction,operateur', min: '10.5', max: '2000', rating: '4',
+      sub: 'direction,operateur', min: '10.5', max: '2000',
     })) expect(request.request.params.get(key)).toBe(value);
     expect(request.request.withCredentials).toBe(false);
     expect(request.request.headers.has('Authorization')).toBe(false);
@@ -117,6 +117,39 @@ describe('StorefrontApi', () => {
     expect(result.products[1].image).toBe('assets/img/core-img/logo_medium.png');
     expect(result.pagination.total).toBe(14);
     expect(storefrontHeader(result)).toMatchObject({ title: 'Boutique', filter: true, back: '/' });
+  });
+
+  it('requests server-filtered promotions with real prices and product links', () => {
+    let result: StorefrontContent | undefined;
+    api.shop({ promotions: 'true', page: '2', q: 'bois', sort: 'price-asc' }).subscribe(value => result = value);
+    const request = http.expectOne(req => req.url === '/api/storefront/catalog');
+    expect(request.request.params.get('promotions')).toBe('true');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('search')).toBe('bois');
+    expect(request.request.params.get('sort')).toBe('price-asc');
+    expect(request.request.withCredentials).toBe(false);
+    request.flush({ data: {
+      kind: 'shop', categories: [parent], subcategories: [child],
+      products: [{ ...product, originalPriceCents: 200000, discountPercent: 25, discountEndDate: '2099-01-01T00:00:00Z' }],
+      pagination: { page: 2, pageSize: 12, total: 14, pageCount: 2 },
+    } });
+    if (result?.kind !== 'shop') throw new Error('Expected shop content');
+    expect(result.products[0]).toMatchObject({
+      price: '1500 DT', originalPrice: '2000 DT', badge: '-25%',
+      url: '/boutique/bureaux/direction/bureau-bois',
+    });
+    expect(result.products[0].countdown).toBeTruthy();
+  });
+
+  it('does not forward legacy rating filters or rating sorting', () => {
+    api.shop({ rating: '5', sort: 'rating' }).subscribe();
+    const request = http.expectOne(req => req.url === '/api/storefront/catalog');
+    expect(request.request.params.has('rating')).toBe(false);
+    expect(request.request.params.has('sort')).toBe(false);
+    request.flush({ data: {
+      kind: 'shop', categories: [], subcategories: [], products: [],
+      pagination: { page: 1, pageSize: 12, total: 0, pageCount: 0 },
+    } });
   });
 
   it('surfaces a malformed public product instead of silently omitting it', () => {

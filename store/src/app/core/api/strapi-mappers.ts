@@ -83,7 +83,9 @@ export function mapProduct(product: StrapiProduct, origin = '', currency = 'DT',
     title: product.title,
     image: mediaUrl(product.image ?? product.images?.[0], origin),
     price: formatPrice(product.priceCents, currency),
-    originalPrice: formatPrice(product.originalPriceCents ?? product.priceCents, currency),
+    originalPrice: typeof product.priceCents === 'number' && typeof product.originalPriceCents === 'number'
+      && product.originalPriceCents > product.priceCents
+      ? formatPrice(product.originalPriceCents, currency) : '',
     badge,
     badgeClass,
     countdown: discount > 0 ? countdown(product.discountEndDate, now) : undefined,
@@ -98,6 +100,47 @@ export function mapProduct(product: StrapiProduct, origin = '', currency = 'DT',
   };
 }
 
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function inlineHtml(node: StrapiBlockNode): string {
+  if (node.type === 'link') {
+    const href = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(node.url ?? '') ? node.url : undefined;
+    const inner = (node.children ?? []).map(inlineHtml).join('');
+    return href ? `<a href="${escapeHtml(href)}">${inner}</a>` : inner;
+  }
+  if (node.type !== 'text') return (node.children ?? []).map(inlineHtml).join('');
+  let html = escapeHtml(node.text ?? '').replace(/\n/g, '<br>');
+  if (node.code) html = `<code>${html}</code>`;
+  if (node.bold) html = `<strong>${html}</strong>`;
+  if (node.italic) html = `<em>${html}</em>`;
+  if (node.underline) html = `<u>${html}</u>`;
+  if (node.strikethrough) html = `<s>${html}</s>`;
+  return html;
+}
+
+function blockHtml(node: StrapiBlockNode): string {
+  const inner = (node.children ?? []).map(inlineHtml).join('');
+  switch (node.type) {
+    case 'heading': { const level = Math.min(6, Math.max(1, node.level ?? 2)); return `<h${level}>${inner}</h${level}>`; }
+    case 'quote': return `<blockquote>${inner}</blockquote>`;
+    case 'code': return `<pre><code>${inner}</code></pre>`;
+    case 'list': {
+      const tag = node.format === 'ordered' ? 'ol' : 'ul';
+      return `<${tag}>${(node.children ?? []).map((item) => `<li>${(item.children ?? []).map(inlineHtml).join('')}</li>`).join('')}</${tag}>`;
+    }
+    case 'paragraph': return inner.trim() ? `<p>${inner}</p>` : '';
+    default: return '';
+  }
+}
+
+/** Description Strapi (blocs, ou ancienne chaîne HTML) → HTML sûr pour `visiblePageHtml`. */
+export function descriptionHtml(value: string | StrapiBlockNode[] | null | undefined): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  return value.map(blockHtml).join('');
+}
+
 /** Reconstruit l'arbre catégorie → sous-catégories à partir de la liste à plat de Strapi. */
 export function mapCategories(entries: StrapiCategory[]): Category[] {
   const active = entries.filter((c) => c.isActive !== false);
@@ -109,11 +152,11 @@ export function mapCategories(entries: StrapiCategory[]): Category[] {
       slug: root.slug,
       label: root.name,
       icon: root.icon || 'ti-layout-grid',
-      description: root.description ?? '',
+      description: descriptionHtml(root.description),
       subs: active
         .filter((c) => c.parent?.documentId === root.documentId)
         .sort(bySort)
-        .map((c) => ({ slug: c.slug, label: c.name, description: c.description ?? '' })),
+        .map((c) => ({ slug: c.slug, label: c.name, description: descriptionHtml(c.description) })),
     }));
 }
 

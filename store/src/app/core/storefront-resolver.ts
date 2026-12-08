@@ -44,11 +44,20 @@ export function storefrontHeader(content: StorefrontContent): HeaderConfig {
 
 export const storefrontResolver: ResolveFn<StorefrontRouteData> = (route) => {
   const api = inject(StorefrontApi);
-  const source = route.routeConfig?.path === 'boutique'
+  const promotions = route.routeConfig?.path === 'promotions';
+  const source = promotions
+    ? api.shop({ ...route.queryParams, promotions: 'true' })
+    : route.routeConfig?.path === 'boutique'
     ? api.shop(route.queryParams)
     : api.resolve(route.url.slice(1).map((segment) => segment.path), route.queryParams);
   return source.pipe(
-    map((content): StorefrontRouteData => ({ status: 'success', content, header: storefrontHeader(content) })),
+    map((content): StorefrontRouteData => ({
+      status: 'success', content,
+      header: promotions ? {
+        title: 'Ventes flash', back: '/', filter: true,
+        crumbs: [{ label: 'Accueil', link: '/' }, { label: 'Ventes flash', link: '' }],
+      } : storefrontHeader(content),
+    })),
     catchError((error: unknown) => of<StorefrontRouteData>({
       status: 'error',
       error: toApiError(error),

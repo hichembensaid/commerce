@@ -28,7 +28,7 @@ export interface StrapiEntity {
 export interface StrapiCategory extends StrapiEntity {
   slug: string;
   name: string;
-  description?: string | null;
+  description?: string | StrapiBlockNode[] | null;
   icon?: string | null;
   image?: string | null;
   sortOrder?: number | null;
@@ -39,7 +39,7 @@ export interface StrapiCategory extends StrapiEntity {
 export interface StrapiProduct extends StrapiEntity {
   slug: string;
   title: string;
-  description?: string | null;
+  description?: string | StrapiBlockNode[] | null;
   image?: string | null;
   images?: string[] | null;
   tags?: string[] | null;

@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../data/categories';
 import { CATALOG_PRODUCTS } from '../data/products';
-import { filterProducts, pageNumbers, parseQuery, priceValue } from './catalog-query';
+import { activeFilterCount, filterProducts, pageNumbers, parseQuery, priceValue, toParams } from './catalog-query';
 
 describe('catalog-query', () => {
   it('parses prices from static labels', () => {
@@ -22,6 +22,14 @@ describe('catalog-query', () => {
   it('sorts by ascending price', () => {
     const prices = filterProducts(CATALOG_PRODUCTS, parseQuery({ sort: 'price-asc' }, CATEGORIES)).map((p) => priceValue(p.price));
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  });
+
+  it('ignores legacy rating filters and sorting without hiding or reordering products', () => {
+    const query = parseQuery({ rating: '5', sort: 'rating' }, CATEGORIES);
+    expect(query).toMatchObject({ rating: 0, sort: '' });
+    expect(activeFilterCount(query)).toBe(0);
+    expect(filterProducts(CATALOG_PRODUCTS, query)).toEqual(CATALOG_PRODUCTS);
+    expect(toParams({ ...query, rating: 5 })['rating']).toBeNull();
   });
 
   it('builds compact page lists', () => {

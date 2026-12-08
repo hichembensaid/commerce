@@ -3,7 +3,7 @@ import { Product } from './models/product';
 
 export const PER_PAGE = 12;
 
-export type SortKey = '' | 'price-asc' | 'price-desc' | 'rating';
+export type SortKey = '' | 'price-asc' | 'price-desc';
 
 export interface CatalogQuery {
   cat: string;
@@ -39,7 +39,6 @@ export function parseQuery(params: Params, categories: Category[]): CatalogQuery
     category = categories.find((c) => c.subs.some((s) => s.slug === requestedSubs[0]));
   }
   const subs = category ? category.subs.filter((s) => requestedSubs.includes(s.slug)).map((s) => s.slug) : [];
-  const rating = Number(first(params['rating']));
   const sort = first(params['sort']);
   const page = Math.floor(Number(first(params['page'])));
 
@@ -48,9 +47,9 @@ export function parseQuery(params: Params, categories: Category[]): CatalogQuery
     sub: subs,
     min: amount(first(params['min'])),
     max: amount(first(params['max'])),
-    rating: rating === 4 || rating === 5 ? rating : 0,
+    rating: 0,
     q: first(params['q']).trim().slice(0, 100),
-    sort: sort === 'price-asc' || sort === 'price-desc' || sort === 'rating' ? sort : '',
+    sort: sort === 'price-asc' || sort === 'price-desc' ? sort : '',
     page: page >= 1 ? page : 1,
   };
 }
@@ -62,7 +61,7 @@ export function toParams(query: Partial<CatalogQuery>): Record<string, string | 
     sub: query.sub?.length ? query.sub : null,
     min: query.min ?? null,
     max: query.max ?? null,
-    rating: query.rating ? String(query.rating) : null,
+    rating: null,
     q: query.q || null,
     sort: query.sort || null,
     page: query.page && query.page > 1 ? String(query.page) : null,
@@ -70,7 +69,7 @@ export function toParams(query: Partial<CatalogQuery>): Record<string, string | 
 }
 
 export function activeFilterCount(query: CatalogQuery): number {
-  return (query.cat ? 1 : 0) + query.sub.length + (query.min !== null || query.max !== null ? 1 : 0) + (query.rating > 0 ? 1 : 0);
+  return (query.cat ? 1 : 0) + query.sub.length + (query.min !== null || query.max !== null ? 1 : 0);
 }
 
 export function filterProducts(products: Product[], query: CatalogQuery): Product[] {
@@ -82,8 +81,7 @@ export function filterProducts(products: Product[], query: CatalogQuery): Produc
       (!query.cat || product.category === query.cat) &&
       (!query.sub.length || query.sub.includes(product.subcategory ?? '')) &&
       (query.min === null || price >= query.min) &&
-      (query.max === null || price <= query.max) &&
-      (product.stars ?? 0) >= query.rating
+      (query.max === null || price <= query.max)
     );
   });
 
@@ -92,8 +90,6 @@ export function filterProducts(products: Product[], query: CatalogQuery): Produc
       return result.sort((a, b) => priceValue(a.price) - priceValue(b.price));
     case 'price-desc':
       return result.sort((a, b) => priceValue(b.price) - priceValue(a.price));
-    case 'rating':
-      return result.sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0));
     default:
       return result;
   }

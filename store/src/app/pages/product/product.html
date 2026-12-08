@@ -35,7 +35,7 @@
         <a class="commerce-product-wishlist" routerLink="/favoris" (click)="addToWishlist()" [attr.aria-label]="'Ajouter ' + product.name + ' et voir mes favoris'"><i class="ti" [class.ti-heart]="!wishlist.has(product.id)" [class.ti-heart-filled]="wishlist.has(product.id)" aria-hidden="true"></i></a>
       </div>
       <h1 class="commerce-product-title" id="product-title">{{ product.name }}</h1>
-      <p class="commerce-product-rating"><i class="ti ti-star" aria-hidden="true"></i><a routerLink="." fragment="product-reviews">Aucun avis client pour le moment</a></p>
+      <app-product-highlight />
       <p class="commerce-product-price"><span class="visually-hidden">Prix :</span> {{ priceLabel }}</p>
       @if (entry()) {
         <p>{{ entry()?.stockStatus === 'pre_order' ? 'Sur commande' : available ? 'En stock' : 'Indisponible' }}</p>
@@ -77,7 +77,6 @@
           <li><i class="ti ti-arrow-back-up" aria-hidden="true"></i><span>Consultez la @if (pageLinks.isVisible('/livraison-retours')) {<a routerLink="/livraison-retours">politique de retour</a>} @else {politique de retour} du vendeur avant de commander.</span></li>
           <li><i class="ti ti-shield-check" aria-hidden="true"></i><span>Contactez le vendeur pour toute information sur la @if (pageLinks.isVisible('/garantie')) {<a routerLink="/garantie">garantie</a>} @else {garantie}.</span></li>
         </ul>
-        <p class="commerce-product-note"><i class="ti ti-info-circle" aria-hidden="true"></i><span>{{ entry() ? 'Le panier est local ; aucune commande n’est transmise pour le moment.' : 'Cette boutique est une démonstration. La disponibilité des produits et les achats ne sont pas confirmés.' }}</span></p>
       </div>
     </section>
 
@@ -98,9 +97,6 @@
     </section>
     }
 
-    <section class="rating-and-review-wrapper commerce-product-section commerce-product-reviews" id="product-reviews" aria-labelledby="product-reviews-title">
-      <h2 class="lart-section-title" id="product-reviews-title">Avis clients</h2>
-      <p class="mb-0"><i class="ti ti-message-circle" aria-hidden="true"></i><span>Aucun avis client vérifié n'est encore disponible pour ce produit.</span></p>
-    </section>
+
   </div>
 </main>

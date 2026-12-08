@@ -3,7 +3,7 @@ import { SiteSettingsService } from '../../core/data/site-settings.service';
 
 @Component({
   selector: 'app-price',
-  template: `<p class="sale-price">{{ displayPrice() }}<span [class]="originalClass() || null">{{ displayOriginalPrice() }}</span></p>`,
+  template: `<p class="sale-price">{{ displayPrice() }}@if (originalPrice().trim() && originalPrice().trim() !== price().trim()) {<span [class]="originalClass() || null">{{ displayOriginalPrice() }}</span>}</p>`,
   host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

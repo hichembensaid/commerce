@@ -8,6 +8,7 @@ import { WishlistService } from '../../core/wishlist.service';
 import { ProductDetail } from '../../core/data/storefront.api';
 import { PRODUCTS } from '../../data/products';
 import { ProductCardGrid } from '../../shared/product-card-grid/product-card-grid';
+import { ProductHighlight } from '../../shared/product-highlight/product-highlight';
 import { SwiperDirective } from '../../shared/swiper.directive';
 import { PageVisibilityService } from '../../core/data/page-visibility.service';
 import { VisiblePageHtml } from '../../shared/visible-page-html.directive';
@@ -24,7 +25,7 @@ const PRODUCT = {
 
 @Component({
   selector: 'app-product',
-  imports: [RouterLink, ProductCardGrid, SwiperDirective, VisiblePageHtml],
+  imports: [RouterLink, ProductCardGrid, ProductHighlight, SwiperDirective, VisiblePageHtml],
   templateUrl: './product.html',
   host: { style: 'display: block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

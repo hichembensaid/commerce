@@ -18,6 +18,6 @@ export class SearchForm {
   protected onSubmit(event: Event, term: string): void {
     event.preventDefault();
     const q = term.trim();
-    void this.router.navigate(['/recherche'], { queryParams: q ? { q } : {} });
+    void this.router.navigate(['/boutique'], { queryParams: q ? { q } : {} });
   }
 }

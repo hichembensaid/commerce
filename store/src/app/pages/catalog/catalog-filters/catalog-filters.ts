@@ -39,8 +39,8 @@ export class CatalogFilters {
 
   /** Sélection en cours d'édition, réinitialisée à chaque changement de l'URL. */
   protected readonly draft = linkedSignal<FiltersChange>(() => {
-    const { cat, sub, min, max, rating } = this.query();
-    return { cat, sub: [...sub], min, max, rating };
+    const { cat, sub, min, max } = this.query();
+    return { cat, sub: [...sub], min, max, rating: 0 };
   });
 
   protected readonly activeCount = computed(() => activeFilterCount(this.query() as CatalogQuery));
@@ -70,10 +70,6 @@ export class CatalogFilters {
   protected isPreset(preset: PricePreset): boolean {
     const { min, max } = this.draft();
     return min === preset.min && max === preset.max;
-  }
-
-  protected setRating(rating: 0 | 4 | 5): void {
-    this.update({ rating });
   }
 
   protected submit(event?: Event): void {

@@ -116,6 +116,7 @@
   text-decoration: line-through;
 }
 .product-card .sale-price,
+.product-card .product-highlight,
 .product-card .product-rating {
   padding-inline-end: 3rem;
 }

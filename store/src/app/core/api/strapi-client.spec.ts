@@ -42,6 +42,22 @@ describe('mappers', () => {
     expect(ui.countdown).toBeTruthy();
   });
 
+  it.each([undefined, null, 0, 7000, 7400])('hides a missing, equal or lower initial price: %s', originalPriceCents => {
+    const product: StrapiProduct = {
+      id: 1, documentId: 'x', slug: 'sofa', title: 'Sofa', priceCents: 7400, originalPriceCents,
+    };
+    expect(mapProduct(product)).toMatchObject({ price: '74 DT', originalPrice: '' });
+  });
+
+  it('preserves a genuine reduction to a zero final price', () => {
+    const product: StrapiProduct = {
+      id: 1, documentId: 'x', slug: 'sofa', title: 'Sofa', priceCents: 0, originalPriceCents: 7400,
+    };
+    expect(mapProduct(product)).toMatchObject({ price: '0 DT', originalPrice: '74 DT' });
+    expect(mapProduct({ ...product, originalPriceCents: 0 }).originalPrice).toBe('');
+    expect(mapProduct({ ...product, priceCents: null }).originalPrice).toBe('');
+  });
+
   it('construit l\'arbre de catégories actives', () => {
     const root = { id: 1, documentId: 'r', slug: 'salon', name: 'Salon', sortOrder: 1 } as StrapiCategory;
     const child = { id: 2, documentId: 'c', slug: 'canapes', name: 'Canapés', parent: root } as StrapiCategory;
