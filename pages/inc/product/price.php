@@ -1,1 +1,0 @@
-<p class="sale-price"><?= htmlspecialchars($product['price'], ENT_QUOTES, 'UTF-8') ?><span<?php if ($priceOptions['originalClass'] !== ''): ?> class="<?= htmlspecialchars($priceOptions['originalClass'], ENT_QUOTES, 'UTF-8') ?>"<?php endif; ?>><?= htmlspecialchars($product['originalPrice'], ENT_QUOTES, 'UTF-8') ?></span></p>
