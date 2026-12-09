@@ -1,6 +1,6 @@
 <div class="card flash-sale-card">
   <div class="card-body">
-    <a [routerLink]="product().url ?? '/produit'"><img [src]="product().image" [alt]="product().title"><span class="product-title">{{ product().title }}</span>
+    <a [routerLink]="product().url ?? '/produit'"><img [src]="product().image" [alt]="product().title" loading="lazy" decoding="async"><span class="product-title">{{ product().title }}</span>
       
     </a>
   </div>

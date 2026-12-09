@@ -1,10 +1,12 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
 import express from 'express';
+import compression from 'compression';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+app.use(compression());
 /** Hôtes autorisés (anti-SSRF). Production : SSR_ALLOWED_HOSTS="monsite.com,www.monsite.com". */
 const allowedHosts = (process.env['SSR_ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1')
   .split(',')
@@ -66,5 +68,3 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
 
 /** Handler utilisé par la CLI (dev-server) et les fonctions serverless. */
 export const reqHandler = createNodeRequestHandler(app);
-
-
