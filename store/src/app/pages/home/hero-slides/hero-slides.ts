@@ -22,7 +22,9 @@ export class HeroSlides {
   protected readonly options = computed<SwiperOptions>(() => ({
     slidesPerView: 1,
     loop: this.slides().length > 1,
-    autoplay: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    autoplay:
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? false
       : { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
     pagination: { el: '.swiper-pagination', clickable: true },
