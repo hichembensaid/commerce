@@ -4,6 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(() => {
   return {
     plugins: [react()],
+    build: {
+      minify: 'esbuild' as const,
+      cssMinify: true,
+      sourcemap: false,
+    },
     server: {
       port: 5173,
       proxy: {

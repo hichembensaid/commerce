@@ -25,6 +25,7 @@ const config: Core.Config.Middlewares = [
   },
   'strapi::query',
   'global::contact-guard',
+  'global::checkout-guard',
   'strapi::body',
   'strapi::session',
   'strapi::favicon',
