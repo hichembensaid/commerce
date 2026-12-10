@@ -4,7 +4,22 @@ import { withHistory, type HistoryEditor } from 'slate-history';
 import { Editable, ReactEditor, Slate, useSlate, withReact, type RenderElementProps, type RenderLeafProps } from 'slate-react';
 import { Bold, Italic, Underline, Strikethrough, Link, List, ListOrdered, Undo2, Redo2 } from 'lucide-react';
 import { resolveImage } from './resourceUtils';
+import { htmlToBlocks, looksLikeHtml, textToBlocks } from './blogContent';
 import './pageContentEditor.css';
+
+// Accepte un tableau de blocs, ou une ancienne description sous forme de chaîne (HTML / texte,
+// éventuellement encodée en JSON une ou deux fois) et la convertit toujours en liste de blocs.
+function toBlocks(value: string): Descendant[] {
+  let parsed: unknown = value || '[]';
+  for (let i = 0; i < 3 && typeof parsed === 'string'; i += 1) {
+    try { parsed = JSON.parse(parsed); } catch { break; }
+  }
+  if (Array.isArray(parsed)) return parsed as Descendant[];
+  if (typeof parsed === 'string' && parsed.trim()) {
+    return (looksLikeHtml(parsed) ? htmlToBlocks(parsed) : textToBlocks(parsed)) as Descendant[];
+  }
+  return [];
+}
 
 type Mark = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code';
 type RichText = { text: string; type?: 'text' } & Partial<Record<Mark, boolean>>;
@@ -174,7 +189,7 @@ export default function PageContentEditor({ value, onChange, disabled = false, l
     return instance;
   });
   const [initialValue] = useState<Descendant[]>(() => {
-    const blocks: Descendant[] = JSON.parse(value || '[]');
+    const blocks = toBlocks(value);
     return blocks.length ? blocks : emptyContent();
   });
   return <div className="form-field field-wide">

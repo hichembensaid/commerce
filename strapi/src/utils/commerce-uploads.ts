@@ -3,6 +3,8 @@ import type localProvider from '@strapi/provider-upload-local';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { optimizeImage } from './image-optimize';
+import { deleteVariants, isVariantName, writeVariants } from './image-variants';
+
 
 
 type LocalProvider = ReturnType<typeof localProvider.init>;
@@ -46,23 +48,43 @@ export async function configureCommerceUploads(strapi: Core.Strapi) {
     return { ...file, hash: `${folder}/${file.hash}` };
   }
 
+  const productDir = path.join(strapi.dirs.static.public, 'uploads', 'product');
+  async function ensureVariants(file: UploadFile, folder?: string) {
+    const name = `${file.hash.replace(/^product\//, '')}${file.ext ?? ''}`;
+    if (folder !== 'product' || !file.buffer || !file.mime?.startsWith('image/') || isVariantName(name)) return;
+    try {
+      await writeVariants(file.buffer, productDir, name);
+    } catch (error) {
+      strapi.log.warn(`Variantes small/large ignorées : ${(error as Error).message}`);
+    }
+  }
+
   async function upload(file: UploadFile, method: 'upload' | 'uploadStream') {
     await optimizeImage(file);
-    const target = localFile(file, requestedFolder());
+    const folder = requestedFolder();
+    const target = localFile(file, folder);
     await original[file.buffer ? 'upload' : method](target);
     file.url = target.url;
+    await ensureVariants(file, folder);
   }
 
   async function replace(file: UploadFile, oldFile: UploadFile, method: 'replace' | 'replaceStream') {
     await optimizeImage(file);
-    const target = localFile(file, requestedFolder() ?? fileFolder(oldFile));
+    const folder = requestedFolder() ?? fileFolder(oldFile);
+    const target = localFile(file, folder);
     await original[file.buffer ? 'replace' : method](target, localFile(oldFile, fileFolder(oldFile)));
     file.url = target.url;
+    await ensureVariants(file, folder);
   }
 
   provider.upload = (file) => upload(file, 'upload');
   provider.uploadStream = (file) => upload(file, 'uploadStream');
   provider.replace = (file, oldFile) => replace(file, oldFile, 'replace');
   provider.replaceStream = (file, oldFile) => replace(file, oldFile, 'replaceStream');
-  provider.delete = (file) => original.delete(localFile(file, fileFolder(file)));
+  provider.delete = async (file) => {
+    const folder = fileFolder(file);
+    await original.delete(localFile(file, folder));
+    const name = `${file.hash}${file.ext ?? ''}`;
+    if (folder === 'product' && !isVariantName(name)) await deleteVariants(productDir, name);
+  };
 }

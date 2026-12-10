@@ -74,6 +74,11 @@ function catalogParams(query: StorefrontQuery) {
 
 const PLACEHOLDER = 'assets/img/core-img/logo_medium.png';
 
+/** Utilise le format généré par Strapi (small_, large_…) pour les images /uploads/product/. */
+export function imageVariant(path: string | null | undefined, format: 'small' | 'large'): string | null | undefined {
+  return path?.replace(/^(.*\/uploads\/product\/)(?!(?:thumbnail|small|medium|large)_)([^/]+)$/, `$1${format}_$2`);
+}
+
 export function mapStorefrontProduct(
   product: StrapiProduct,
   parent: StrapiCategory,
@@ -85,7 +90,7 @@ export function mapStorefrontProduct(
     : product.categories?.find((entry) => entry.parent?.documentId === parent.documentId);
   return {
     ...mapProduct(product, origin),
-    image: mediaUrl(product.image || product.images?.[0], origin) || PLACEHOLDER,
+    image: mediaUrl(imageVariant(product.image || product.images?.[0], 'small'), origin) || PLACEHOLDER,
     category: parent.slug,
     subcategory: child?.slug,
     url: productPath(parent.slug, product.slug, child?.slug),
@@ -129,7 +134,7 @@ export class StorefrontApi {
       }
       const product = response.product;
       const gallery = [...new Set([product.image, ...(product.images ?? [])])]
-        .map((path) => mediaUrl(path, this.origin)).filter(Boolean);
+        .map((path) => mediaUrl(imageVariant(path, 'large'), this.origin)).filter(Boolean);
       return {
         ...response,
         product: {
