@@ -6,16 +6,16 @@ Guide pas à pas pour installer le projet sur un VPS OVH (offre VPS-2 recommand�
 
 ```
 Internet ──> Nginx (80/443, HTTPS Let's Encrypt)
-               ├─ www.lart-du-meuble.tn    ─┬─ /api/, /uploads/ ─> Strapi  127.0.0.1:1337
-               │                            └─ tout le reste     ─> Angular SSR 127.0.0.1:4000
-               └─ admin.lart-du-meuble.tn  ─┬─ /api/, /uploads/ ─> Strapi  127.0.0.1:1337
-                                            └─ tout le reste     ─> fichiers statiques admin/dist
+               ├─ www.lart-du-meuble.tn    ──── tout                ─> Angular SSR 127.0.0.1:4000
+               ├─ api.lart-du-meuble.tn    ──── /api/, /uploads/    ─> Strapi  127.0.0.1:1337
+               └─ admin.lart-du-meuble.tn  ──── tout                ─> fichiers statiques admin/dist
 Strapi ──> PostgreSQL 127.0.0.1:5432
 PM2 gère : Strapi + Angular SSR
 ```
 
 > Remplacez `lart-du-meuble.tn` par votre domaine si besoin. Les domaines sont aussi codés dans
-> `store/ecosystem.config.cjs` et `strapi/config/middlewares.ts` (CORS) : gardez-les cohérents.
+> `store/ecosystem.config.cjs`, `store/src/environments/environment.ts` (apiUrl/mediaUrl)
+> et `strapi/config/middlewares.ts` (CORS) : gardez-les cohérents.
 
 ---
 
@@ -26,6 +26,7 @@ PM2 gère : Strapi + Angular SSR
 3. Chez votre registrar DNS, créez des enregistrements **A** vers l'IP du VPS :
    - `lart-du-meuble.tn`
    - `www.lart-du-meuble.tn`
+   - `api.lart-du-meuble.tn`
    - `admin.lart-du-meuble.tn`
 4. Sur votre PC, préparez l'export des données (voir l'étape 11) : `strapi-backup-pg.tar.gz`.
 
@@ -164,6 +165,10 @@ CORS_ORIGIN=https://www.lart-du-meuble.tn,https://admin.lart-du-meuble.tn
 
 # URL publique du site (sitemap, SEO)
 SITE_URL=https://www.lart-du-meuble.tn
+
+# URL publique de Strapi (derrière Nginx)
+PUBLIC_URL=https://api.lart-du-meuble.tn
+IS_PROXIED=true
 ```
 
 ```bash
@@ -271,7 +276,7 @@ Pour passer en 2 instances en cluster (plus tard, si le CPU le justifie), modifi
 
 ```bash
 cd /var/www/commerce/admin
-echo "VITE_API_URL=" > .env.production     # vide = même origine via Nginx
+echo "VITE_API_URL=https://api.lart-du-meuble.tn" > .env.production
 npm ci
 NODE_OPTIONS=--max-old-space-size=3072 npm run build
 ls dist
@@ -328,47 +333,22 @@ EOF
 
 ```bash
 sudo tee /etc/nginx/sites-available/lart-du-meuble >/dev/null <<'EOF'
+# Domaine nu -> www (canonique : https://www.lart-du-meuble.tn)
 server {
     listen 80;
-    server_name lart-du-meuble.tn www.lart-du-meuble.tn;
+    server_name lart-du-meuble.tn;
+    return 301 https://www.lart-du-meuble.tn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name www.lart-du-meuble.tn;
 
     client_max_body_size 20m;
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    # API Strapi
-    location /api/ {
-        limit_req zone=api burst=30 nodelay;
-        proxy_pass http://127.0.0.1:1337;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 30s;
-    }
-
-    # Formulaire de contact : limite stricte (voir DEPLOYMENT.md, section contact)
-    location ~ ^/api/(contact|messages?)(/|$) {
-        limit_req zone=contact burst=2 nodelay;
-        limit_conn perip 4;
-        client_max_body_size 32k;
-        proxy_pass http://127.0.0.1:1337;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 10s;
-    }
-
-    # Images
-    location /uploads/ {
-        proxy_pass http://127.0.0.1:1337;
-        proxy_set_header Host $host;
-        expires 30d;
-        add_header Cache-Control "public, immutable";
-    }
-
-    # Boutique Angular SSR
+    # Boutique Angular SSR (l'API et les images sont sur api.lart-du-meuble.tn)
     location / {
         proxy_pass http://127.0.0.1:4000;
         proxy_set_header Host $host;
@@ -397,7 +377,41 @@ server {
     root /var/www/commerce/admin/dist;
     index index.html;
 
+    # L'admin appelle l'API sur https://api.lart-du-meuble.tn (VITE_API_URL)
+    location / {
+        try_files $uri /index.html;
+    }
+}
+EOF
+```
+
+### 12.4 API Strapi (api)
+
+```bash
+sudo tee /etc/nginx/sites-available/lart-du-meuble-api >/dev/null <<'EOF'
+server {
+    listen 80;
+    server_name api.lart-du-meuble.tn;
+
+    client_max_body_size 50m;
+    gzip on;
+    gzip_types application/json image/svg+xml;
+
+    # Formulaire de contact : limite stricte (déclaré avant /api/)
+    location ~ ^/api/(contact|messages?)(/|$) {
+        limit_req zone=contact burst=2 nodelay;
+        limit_conn perip 4;
+        client_max_body_size 32k;
+        proxy_pass http://127.0.0.1:1337;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 10s;
+    }
+
     location /api/ {
+        limit_req zone=api burst=30 nodelay;
         proxy_pass http://127.0.0.1:1337;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -409,20 +423,24 @@ server {
     location /uploads/ {
         proxy_pass http://127.0.0.1:1337;
         proxy_set_header Host $host;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
     }
 
+    # Le panneau Strapi (/admin) n'est pas exposé : accès par tunnel SSH uniquement
     location / {
-        try_files $uri /index.html;
+        return 404;
     }
 }
 EOF
 ```
 
-### 12.4 Activation
+### 12.5 Activation
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/lart-du-meuble /etc/nginx/sites-enabled/
 sudo ln -s /etc/nginx/sites-available/lart-du-meuble-admin /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lart-du-meuble-api /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 ```
@@ -440,14 +458,15 @@ Les enregistrements DNS doivent déjà pointer vers le VPS.
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx \
-  -d lart-du-meuble.tn -d www.lart-du-meuble.tn -d admin.lart-du-meuble.tn \
+  -d lart-du-meuble.tn -d www.lart-du-meuble.tn -d api.lart-du-meuble.tn -d admin.lart-du-meuble.tn \
   --redirect -m votre@email.com --agree-tos --no-eff-email
 
 sudo certbot renew --dry-run     # test du renouvellement automatique
 ```
 
 Certbot ajoute les blocs `listen 443 ssl` et la redirection HTTP -> HTTPS.
-Redirection optionnelle `lart-du-meuble.tn` -> `www` : à ajouter dans un bloc `server` dédié.
+La redirection `lart-du-meuble.tn` -> `https://www.lart-du-meuble.tn` est déjà gérée par le premier bloc `server` (12.2) ;
+certbot y ajoute le HTTPS. Le site public est donc toujours servi sur `https://www.lart-du-meuble.tn`.
 
 ---
 
@@ -491,7 +510,7 @@ gunzip -c db_AAAA-MM-JJ_HHMM.sql.gz | PGPASSWORD='...' psql -h 127.0.0.1 -U stra
 ```bash
 pm2 status
 curl -I https://www.lart-du-meuble.tn
-curl -I https://www.lart-du-meuble.tn/api/products
+curl -I https://api.lart-du-meuble.tn/api/products
 curl -I https://admin.lart-du-meuble.tn
 sudo ss -tlnp | grep -E '1337|4000|5432'    # doivent écouter sur 127.0.0.1 uniquement
 sudo ufw status
@@ -551,4 +570,3 @@ df -h                            # espace disque
 - [ ] HTTPS actif et renouvellement certbot testé
 - [ ] Sauvegardes automatiques en place et copiées hors du VPS
 - [ ] `sudo apt install unattended-upgrades` pour les mises à jour de sécurité automatiques
-
