@@ -40,11 +40,9 @@ $RECYCLE.BIN/
 *.csv
 *.dat
 *.dmg
-*.gz
 *.iso
 *.jar
 *.rar
-*.tar
 *.zip
 *.com
 *.class
@@ -81,8 +79,6 @@ home-backups/
 ssl
 .idea
 nbproject
-public/uploads/*
-!public/uploads/.gitkeep
 .tsbuildinfo
 .eslintcache
 
