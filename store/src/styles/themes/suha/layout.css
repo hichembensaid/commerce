@@ -282,7 +282,7 @@
 
 /* ---------- Sidenav ---------- */
 .suha-offcanvas-wrap {
-  width: 240px !important;
+  width: 260px !important;
   border-right: 0 !important;
   background: var(--color-primary);
   background: -webkit-gradient(linear, right top, left top, from(var(--color-primary)), to(var(--color-primary-gradient-end)));

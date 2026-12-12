@@ -113,6 +113,8 @@
 @media (max-width: 575.98px) {
   .product-grid > .product-grid-item {
     min-width: 0;
+    flex: 0 0 auto;
+    width: 100%;
   }
 
   .page-contact .contact-form .form-control,
