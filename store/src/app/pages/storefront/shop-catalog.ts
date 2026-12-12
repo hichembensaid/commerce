@@ -38,7 +38,7 @@ export class ShopCatalog {
     return Boolean(cat || sub.length || min !== null || max !== null || q);
   });
   protected readonly sorts: { value: SortKey; label: string }[] = [
-    { value: '', label: 'Plus récents' },
+
     { value: 'price-asc', label: 'Prix croissant' },
     { value: 'price-desc', label: 'Prix décroissant' },
   ];

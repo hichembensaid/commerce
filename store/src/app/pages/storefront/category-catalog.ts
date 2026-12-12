@@ -52,7 +52,7 @@ export class CategoryCatalog {
   protected readonly from = computed(() => (this.content().pagination.page - 1) * this.content().pagination.pageSize + 1);
   protected readonly to = computed(() => this.from() + this.content().products.length - 1);
   protected readonly sorts: { value: SortKey; label: string }[] = [
-    { value: '', label: 'Pertinence' },
+
     { value: 'price-asc', label: 'Prix croissant' },
     { value: 'price-desc', label: 'Prix décroissant' },
   ];

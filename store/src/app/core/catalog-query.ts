@@ -49,7 +49,7 @@ export function parseQuery(params: Params, categories: Category[]): CatalogQuery
     max: amount(first(params['max'])),
     rating: 0,
     q: first(params['q']).trim().slice(0, 100),
-    sort: sort === 'price-asc' || sort === 'price-desc' ? sort : '',
+    sort: sort === 'price-asc' || sort === 'price-desc' ? sort : 'price-asc',
     page: page >= 1 ? page : 1,
   };
 }
@@ -63,7 +63,7 @@ export function toParams(query: Partial<CatalogQuery>): Record<string, string | 
     max: query.max ?? null,
     rating: null,
     q: query.q || null,
-    sort: query.sort || null,
+    sort: query.sort && query.sort !== 'price-asc' ? query.sort : null,
     page: query.page && query.page > 1 ? String(query.page) : null,
   } as Record<string, string | string[] | null>;
 }

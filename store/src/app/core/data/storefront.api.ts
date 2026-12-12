@@ -67,7 +67,7 @@ function catalogParams(query: StorefrontQuery) {
     search: query.q,
     min: query.min,
     max: query.max,
-    sort: query.sort === 'rating' ? undefined : query.sort,
+    sort: query.sort === 'rating' ? undefined : query.sort || 'price-asc',
     sub: Array.isArray(query.sub) ? query.sub.join(',') : query.sub,
   };
 }
