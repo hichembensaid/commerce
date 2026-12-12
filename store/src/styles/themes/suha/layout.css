@@ -4,7 +4,7 @@
 
 /* ---------- Miscellaneous ---------- */
 .page-content-wrapper {
-  margin-top: 3.125rem;
+  margin-top: 4rem;
   margin-bottom: 3.125rem;
 }
 .widget .form-check-label {
@@ -67,7 +67,7 @@
           transition-duration: 500ms;
   background-color: var(--color-white);
   width: 100%;
-  height: 3.125rem;
+  height: 4rem;
   position: fixed;
   top: 0;
   left: 0;
@@ -484,7 +484,7 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
 /* --- Desktop (>= 992px) : en-tete, footer, catalogue, accueil --- */
 @media (min-width: 992px) {
   :root {
-    --desktop-header-height: 88px;
+    --desktop-header-height: 104px;
     --desktop-content-width: 960px;
   }
 
@@ -521,13 +521,13 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
     align-items: center;
     gap: 0.5rem;
     color: var(--color-primary);
-    font-size: 1.375rem;
+    font-size: 1.625rem;
     font-weight: 700;
   }
 
   .desktop-brand img {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
     object-fit: contain;
   }
 
@@ -546,7 +546,7 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
   .desktop-nav a,
   .desktop-account-nav a {
     color: var(--color-heading);
-    font-size: 0.9375rem;
+    font-size: 1.0625rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -563,7 +563,7 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
   }
 
   .desktop-account-nav i {
-    font-size: 1.3rem;
+    font-size: 1.5rem;
   }
 
   .desktop-menu-button {
@@ -726,7 +726,7 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
 .site-breadcrumb-mobile {
   position: relative;
   z-index: 1;
-  margin-top: 3.125rem; /* hauteur de l'en-tête fixe */
+  margin-top: 4rem; /* hauteur de l'en-tête fixe */
   padding: 0.75rem 1rem 0.5rem;
   font-size: 0.8rem;
   line-height: 1.4;

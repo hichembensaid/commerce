@@ -33,7 +33,7 @@
 }
 .logo-wrapper a .brand-logo {
   width: auto;
-  height: 1.75rem;
+  height: 2.25rem;
 }
 .suha-navbar-toggler {
   width: 2.5rem;
@@ -90,7 +90,12 @@
 
   .desktop-brand .brand-logo {
     width: auto;
-    height: 2.5rem;
+    height: 3.5rem;
+  }
+
+  /* En-tête réduit (pages avec fil d'ariane) : 56 px de haut */
+  .desktop-header-with-title .desktop-brand .brand-logo {
+    height: 2.75rem;
   }
 
   .desktop-nav {
