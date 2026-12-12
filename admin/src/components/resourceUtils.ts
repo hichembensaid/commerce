@@ -120,7 +120,10 @@ export function displayName(entry: Entry, resource: ResourceKey) {
 
 export function resolveImage(image: string) {
   if (image.startsWith('http://') || image.startsWith('https://')) return image;
-  return image.startsWith('/') ? image : `/${image}`;
+  const path = image.startsWith('/') ? image : `/${image}`;
+  // Les médias sont servis par l'API Strapi (domaine différent de l'admin en production).
+  const apiUrl = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
+  return path.startsWith('/uploads/') ? `${apiUrl}${path}` : path;
 }
 
 export function formatPrice(cents?: number) {
