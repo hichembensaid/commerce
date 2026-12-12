@@ -41,6 +41,15 @@ app.get(Object.keys(seoFiles), async (req, res) => {
   }
 });
 
+/** Vérification Google Search Console : le contenu du fichier est dérivé de son nom. */
+app.get(/^\/(google[a-z0-9]+\.html)$/i, (req, res) => {
+  res
+    .status(200)
+    .type('text/html; charset=utf-8')
+    .set('Cache-Control', 'public, max-age=300')
+    .send(`google-site-verification: ${req.params[0]}`);
+});
+
 /** Fichiers statiques du build navigateur (cache long : les noms sont hachés). */
 app.use(
   express.static(browserDistFolder, {
