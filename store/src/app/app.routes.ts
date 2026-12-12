@@ -5,7 +5,11 @@ import { CONTENT_PAGES } from './core/content-pages';
 
 const crumbs = (...labels: { label: string; link?: string }[]) => [{ label: 'Accueil', link: '/' }, ...labels];
 const legacyStorefrontRedirect: CanActivateFn = ({ url, queryParams, fragment }) =>
-  inject(Router).createUrlTree(['/boutique', ...url.map(segment => segment.path)], { queryParams, fragment: fragment ?? undefined });
+  inject(Router).createUrlTree(
+    // Anciennes URLs PrestaShop : /48-salons-massif → /boutique/salons-massif (id numérique retiré de la catégorie).
+    ['/boutique', ...url.map((segment, index) => index === 0 ? segment.path.replace(/^\d+-/, '') : segment.path)],
+    { queryParams, fragment: fragment ?? undefined },
+  );
 export const routes: Routes = [
   {
     path: '',
