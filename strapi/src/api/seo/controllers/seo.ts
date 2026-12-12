@@ -28,8 +28,11 @@ function cleanOrigin(value: unknown, configured?: unknown): string {
     const raw = typeof input === 'string' ? input.trim().replace(/\/+$/, '') : '';
     return /^https?:\/\/[^\s/?#]+$/i.test(raw) ? raw : '';
   };
+  const isLocal = (input: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(input);
   // Priorité : URL définie dans les paramètres de l'admin, puis paramètre ?origin, puis SITE_URL.
-  return valid(configured) || valid(value) || valid(process.env.SITE_URL) || 'http://localhost:4000';
+  // Une adresse locale (ex. importée depuis le dev) n'est retenue qu'en dernier recours.
+  const candidates = [valid(configured), valid(value), valid(process.env.SITE_URL)].filter(Boolean);
+  return candidates.find((candidate) => !isLocal(candidate)) || candidates[0] || 'http://localhost:4000';
 }
 
 function normalizePath(value: string) {
