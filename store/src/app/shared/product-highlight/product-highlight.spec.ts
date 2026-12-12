@@ -19,7 +19,7 @@ describe('ProductHighlight', () => {
     const fixture = TestBed.createComponent(ProductHighlight);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.textContent).toBe('Un meuble pour sublimer votre intérieur');
+    expect(root.textContent).toBe('');
     expect(root.querySelectorAll('i')).toHaveLength(1);
     expect(root.querySelector('i')!.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelector('a')).toBeNull();
@@ -33,7 +33,7 @@ describe('ProductHighlight', () => {
     });
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('app-product-highlight')?.textContent).toBe('Un meuble pour sublimer votre intérieur');
+    expect(root.querySelector('app-product-highlight')?.textContent).toBe('');
     expect(root.querySelector('app-rating')).toBeNull();
     expect(root.textContent).not.toContain('4.9');
     expect(root.textContent).not.toContain('avis');

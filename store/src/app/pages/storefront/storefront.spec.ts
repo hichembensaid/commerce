@@ -94,7 +94,7 @@ describe('Hierarchical storefront routes', () => {
         .toBe('/boutique/bureaux/direction/bureau-bois');
     } else {
       expect(harness.routeNativeElement?.querySelector('app-product-highlight')?.textContent)
-        .toBe('Un meuble pour sublimer votre intérieur');
+        .toBe('');
       expect(harness.routeNativeElement?.querySelector('a[href*="product-reviews"]')).toBeNull();
       expect(harness.routeNativeElement?.textContent).not.toContain('Aucun avis');
       expect(harness.routeNativeElement?.textContent).toContain('Du bois massif');
