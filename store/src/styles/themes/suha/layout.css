@@ -722,26 +722,30 @@ li.suha-dropdown-menu .dropdown-trigger-btn.active i {
   color: var(--color-white);
 }
 /* Version mobile : bandeau sous l'en-tête fixe, défile avec la page. */
+/* Dans le flux (pas en absolu) : la hauteur du fil d'ariane, même sur 2 lignes, pousse le contenu. */
 .site-breadcrumb-mobile {
-  position: absolute;
-  top: 3.125rem;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 1;
-  padding: 0.5rem 1rem;
+  margin-top: 3.125rem; /* hauteur de l'en-tête fixe */
+  padding: 0.75rem 1rem 0.5rem;
   font-size: 0.8rem;
-  line-height: 1.3;
+  line-height: 1.4;
 }
-body:has(.site-breadcrumb-mobile) {
-  padding-top: 2.25rem;
+.site-breadcrumb-mobile li {
+  font-size: 0.8rem;
+}
+.site-breadcrumb-mobile li:last-child {
+  color: var(--lart-ink, var(--color-heading));
+}
+@media (max-width: 991.98px) {
+  /* Le décalage sous l'en-tête est déjà assuré par le fil d'ariane */
+  body:has(.site-breadcrumb-mobile) .page-content-wrapper {
+    margin-top: 0.5rem;
+  }
 }
 @media (min-width: 992px) {
   .site-breadcrumb-mobile {
     display: none;
-  }
-
-  body:has(.site-breadcrumb-mobile) {
-    padding-top: 0;
   }
 }
 
