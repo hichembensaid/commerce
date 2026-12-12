@@ -142,11 +142,9 @@
   <section class="featured-products-wrapper home-section" aria-labelledby="home-featured-title">
     <div class="container">
       <app-section-heading title="Produits spéciaux" headingId="home-featured-title" linkLabel="Voir les promotions" linkTo="/promotions" />
-      <div class="row g-2 product-grid">
+      <div class="featured-showcase">
         @for (product of home.featuredProducts; track product.id) {
-          <div class="col-4 product-grid-item">
-            <app-product-card-featured [product]="product" />
-          </div>
+          <app-product-card-featured [product]="product" />
         }
       </div>
     </div>

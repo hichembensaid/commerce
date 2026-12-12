@@ -62,12 +62,16 @@ export class Home {
     const state = this.state();
     const count = state.status === 'success' ? state.content.flashProducts.length : 0;
     return {
-      slidesPerView: 3,
-      spaceBetween: 8,
+      slidesPerView: 1.6,
+      spaceBetween: 12,
       loop: count > 4,
-      autoplay: { delay: 3000, disableOnInteraction: false },
+      autoplay: { delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true },
       speed: 800,
-      breakpoints: { 992: { slidesPerView: 4 } },
+      breakpoints: {
+        576: { slidesPerView: 2.4 },
+        768: { slidesPerView: 3, spaceBetween: 16 },
+        992: { slidesPerView: 4, spaceBetween: 16 },
+      },
     };
   });
 
